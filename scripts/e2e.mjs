@@ -22,6 +22,7 @@ try {
   customer.setDefaultTimeout(12_000);
   await customer.goto(base);
   await visible(customer.getByText("Ambiente de demonstração"));
+  const local = await customer.locator("body").getAttribute("data-storage") === "json";
   assert.ok(await customer.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   await customer.getByRole("button", { name: "Abrir menu" }).click();
   await customer.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: "Catálogo" }).click();
@@ -55,18 +56,21 @@ try {
   await visible(customer.getByText(/Pix demonstrativo/));
   const reference = (await customer.getByRole("heading", { level: 1 }).textContent()).match(/#\d+/)[0];
 
-  const office = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const office = local ? mobile : await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const admin = await office.newPage();
+  await admin.setViewportSize({ width: 1440, height: 900 });
   admin.setDefaultTimeout(12_000);
   const denied = await admin.request.post(base + "/api/admin/status", { data: {} });
-  assert.equal(denied.status(), 401);
+  assert.equal(denied.status(), local ? 503 : 401);
   await admin.goto(base);
   await admin.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: "Painel administrativo" }).click();
-  const access = admin.getByRole("dialog", { name: "Acesso administrativo" });
-  await visible(access);
-  await access.getByLabel("E-mail").fill(email);
-  await access.getByLabel("Senha").fill(password);
-  await access.getByRole("button", { name: "Entrar" }).click();
+  if (!local) {
+    const access = admin.getByRole("dialog", { name: "Acesso administrativo" });
+    await visible(access);
+    await access.getByLabel("E-mail").fill(email);
+    await access.getByLabel("Senha").fill(password);
+    await access.getByRole("button", { name: "Entrar" }).click();
+  }
   await visible(admin.getByRole("heading", { name: "Visão geral" }));
   await admin.getByRole("link", { name: "Pedidos", exact: true }).click();
   await admin.getByRole("searchbox").fill(clientName);
@@ -74,7 +78,7 @@ try {
   await visible(admin.getByText("Rua de Teste, 10 · Bairro de Teste · CEP 00000000"));
   await admin.getByRole("button", { name: "Confirmado", exact: true }).click();
   await visible(admin.getByText("Status atualizado."));
-  await customer.getByRole("button", { name: "Atualizar status" }).click();
+  if (!local) await customer.getByRole("button", { name: "Atualizar status" }).click();
   await visible(customer.getByText("Confirmado", { exact: true }).first());
 
   await admin.getByRole("button", { name: "Fechar", exact: true }).click();
@@ -113,8 +117,18 @@ try {
   await admin.getByLabel("Taxa fixa de entrega (R$)").fill("10,00");
   await admin.getByRole("button", { name: "Salvar configurações" }).click();
   await visible(admin.getByText("Configurações salvas."));
-  await admin.getByRole("button", { name: "Sair" }).click();
-  await admin.waitForURL(new URL("/", base).href);
+  if (local) {
+    await customer.reload();
+    await visible(customer.getByText("Confirmado", { exact: true }).first());
+    const otherBrowser = await browser.newContext();
+    const unrelated = await otherBrowser.newPage();
+    await unrelated.goto(customer.url());
+    await visible(unrelated.getByRole("heading", { name: "Pedido neste navegador" }));
+    await otherBrowser.close();
+  } else {
+    await admin.getByRole("button", { name: "Sair" }).click();
+    await admin.waitForURL(new URL("/", base).href);
+  }
 
   console.log("Fluxo E2E aprovado: catálogo mobile, carrinho, checkout, acompanhamento, acesso administrativo, status, produtos, categorias, relatórios e configurações.");
 } finally {

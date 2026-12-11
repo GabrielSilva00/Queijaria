@@ -10,12 +10,12 @@ import { useCart } from "./cart";
 
 const links = [["Início", "/"], ["Catálogo", "/catalogo"], ["A Queijaria", "/#a-queijaria"], ["Visite a loja", "/#visite"]];
 
-export function StoreHeader({ settings }: { settings: Settings }) {
+export function StoreHeader({ settings, local = false }: { settings: Settings; local?: boolean }) {
   const cart = useCart();
   const pathname = usePathname();
   const [menu, setMenu] = useState(false);
   return <>
-    {settings.demo && <div className="demo-strip"><span /> Ambiente de demonstração</div>}
+    {settings.demo && <div className="demo-strip"><span /> Ambiente de demonstração{local && " · Dados salvos neste navegador"}</div>}
     <header className="site-header">
       <div className="shell header-inner">
         <Brand logo={settings.logo} name={settings.name} />

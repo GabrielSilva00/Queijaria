@@ -2,7 +2,13 @@
 
 Landing page, catálogo e pedidos da Queijaria DalBello Jersey. A loja usa uma linguagem editorial, com fotos dos produtos como elemento central. O painel reúne pedidos, produtos, categorias, configurações e relatórios.
 
-## Rodar a demonstração
+## Demonstração JSON na Vercel
+
+Importe a branch `main` como um projeto Next.js e faça o deploy. Na ausência de `DATABASE_URL`, o projeto abre a demonstração com o catálogo de [`data/demo.json`](data/demo.json). Pedidos, configurações e edições do catálogo são salvos como JSON no navegador. O botão **Painel administrativo** abre os controles da demonstração. Use apenas dados fictícios. O acompanhamento funciona no mesmo navegador que registrou o pedido, inclusive após atualizar a página.
+
+Para testar esse modo localmente, inicie o projeto sem `DATABASE_URL` e sem `LOCAL_DATABASE_PATH`. Se já tiver um `.env` para PGlite, use `LOCAL_DATABASE_PATH= npm run dev` com `DATABASE_URL` vazia.
+
+## Rodar a demonstração com PGlite
 
 Requisitos: Node.js 22 ou superior e npm. O banco local de desenvolvimento usa PGlite, com o mesmo esquema SQL aplicado no PostgreSQL externo.
 
@@ -58,7 +64,7 @@ Use dados fictícios no checkout de demonstração. O Pix da demonstração cons
 - **Código** — App Router, React, TypeScript, Tailwind CSS, Lucide, PostgreSQL via `pg` e SQL parametrizado. As regras ficam em `lib/store.ts`, a validação em `lib/validation.ts` e o esquema em `db/001_initial.sql`. As mutações administrativas exigem autenticação no servidor. Senhas usam scrypt com sal aleatório e as sessões usam cookies HttpOnly.
 - **Integrações** — a loja abre os links fornecidos para WhatsApp e Maps. Pagamentos, cálculo de frete por CEP e despacho não têm integração externa. O campo de instruções do Pix é informativo.
 
-## Publicar na Vercel
+## Publicar com PostgreSQL compartilhado na Vercel
 
 1. Crie um PostgreSQL externo em uma região próxima à do aplicativo. Use bancos separados para produção, demonstração e testes.
 2. Configure `DATABASE_URL` com a conexão PostgreSQL e TLS conforme as instruções do provedor. Para serviços com pooler, use a conexão recomendada para aplicações serverless no runtime e uma conexão apropriada para migrações no terminal.
@@ -78,7 +84,7 @@ npm run build
 
 Para executar os mesmos testes de regras em um PostgreSQL real, defina `TEST_DATABASE_URL` apontando para um **banco vazio de testes**, pois os testes escrevem dados.
 
-O teste de navegador usa Chromium. Rode-o contra **uma instância local descartável de demonstração**, com seed e login demo habilitado. O teste registra um pedido, altera seu status e muda uma configuração da loja.
+O teste de navegador usa Chromium. Rode-o contra **uma instância local descartável de demonstração**. Ele detecta o modo JSON automaticamente. Para testar PostgreSQL ou PGlite, habilite o seed e o login de demonstração. O teste registra um pedido, altera seu status e muda uma configuração da loja.
 
 ```sh
 E2E_BASE_URL=http://localhost:3000 CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e

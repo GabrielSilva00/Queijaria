@@ -1,0 +1,730 @@
+{
+  "settings": {
+    "demo": true,
+    "logo": "",
+    "maps": "https://maps.app.goo.gl/2Th6tD7BFa7nbthV6",
+    "name": "Queijaria DalBello",
+    "hours": "08h às 17h · dias a confirmar",
+    "phone": "(18) 99707-4399",
+    "story": "Na seleção DalBello Jersey, os queijos dividem espaço com leite, iogurtes, coalhadas, doce de leite e geleias. Escolha pelo tipo de produto e descubra combinações para a sua mesa.",
+    "address": "Rua da Serra, 120 · endereço demonstrativo",
+    "message": "",
+    "minimum": 0,
+    "payments": [
+      "pix",
+      "cash",
+      "card"
+    ],
+    "whatsapp": "5518997074399",
+    "accepting": true,
+    "instagram": "",
+    "deliveryFee": 900,
+    "fulfillment": [
+      "pickup",
+      "delivery"
+    ],
+    "pixInstructions": "Pix demonstrativo. Nenhuma transferência deve ser feita."
+  },
+  "categories": [
+    {
+      "id": "725af6e1-a360-4e01-8b92-877bb138ecf2",
+      "name": "Coalhadas",
+      "slug": "coalhadas"
+    },
+    {
+      "id": "6866f4fa-f2e4-42e2-bb7e-64e883881dd1",
+      "name": "Doces e geleias",
+      "slug": "doces-e-geleias"
+    },
+    {
+      "id": "c4fe765c-bd2f-4468-b431-3801326b3f2f",
+      "name": "Leite e iogurtes",
+      "slug": "leite-e-iogurtes"
+    },
+    {
+      "id": "84e00981-8cac-48f1-8409-6c300cbeb004",
+      "name": "Queijos",
+      "slug": "queijos"
+    }
+  ],
+  "products": [
+    {
+      "id": "cd72af58-4848-41ef-958f-d60a7321e314",
+      "categoryId": "6866f4fa-f2e4-42e2-bb7e-64e883881dd1",
+      "category": "Doces e geleias",
+      "name": "Doce de Leite",
+      "description": "Cremoso, com notas de caramelo. Vai bem com queijo fresco e torradas.",
+      "image": "/images/doce.webp",
+      "active": true,
+      "available": true,
+      "featured": true,
+      "demo": true,
+      "variants": [
+        {
+          "id": "9756e767-1ae0-426a-a8dc-67e32898556f",
+          "label": "350 g",
+          "price": 2690
+        }
+      ]
+    },
+    {
+      "id": "e0d27f46-eaa9-4bd2-b381-995f0eaff964",
+      "categoryId": "84e00981-8cac-48f1-8409-6c300cbeb004",
+      "category": "Queijos",
+      "name": "Parmesão Jovem Korina",
+      "description": "Massa firme e sabor delicado. Experimente em lascas ou ralado na hora.",
+      "image": "/images/korina.webp",
+      "active": true,
+      "available": true,
+      "featured": true,
+      "demo": true,
+      "variants": [
+        {
+          "id": "45a6e341-60ba-4b8f-886d-c234ad9225c8",
+          "label": "250 g",
+          "price": 3290
+        },
+        {
+          "id": "e54d16e3-dce9-4aac-aed7-1189563eb7c5",
+          "label": "500 g",
+          "price": 5990
+        }
+      ]
+    },
+    {
+      "id": "fe9bbe3d-fcf2-4132-994b-e23f00a71d84",
+      "categoryId": "84e00981-8cac-48f1-8409-6c300cbeb004",
+      "category": "Queijos",
+      "name": "Queijo Nozinho",
+      "description": "Muçarela em nós, com textura macia. Sirva pura ou com azeite e ervas.",
+      "image": "/images/nozinho.webp",
+      "active": true,
+      "available": true,
+      "featured": true,
+      "demo": true,
+      "variants": [
+        {
+          "id": "434bc21b-d59c-4b52-b03f-0539017f5459",
+          "label": "200 g",
+          "price": 2190
+        }
+      ]
+    },
+    {
+      "id": "2dafadeb-15d2-43cf-9c7a-749cde6bee85",
+      "categoryId": "725af6e1-a360-4e01-8b92-877bb138ecf2",
+      "category": "Coalhadas",
+      "name": "Coalhadas",
+      "description": "Coalhada para servir com pão, torradas ou azeite.",
+      "image": "/images/geleia.webp",
+      "active": true,
+      "available": true,
+      "featured": false,
+      "demo": true,
+      "variants": [
+        {
+          "id": "331571af-d6fb-420c-b838-ddd94148de78",
+          "label": "200 g",
+          "price": 2690
+        }
+      ]
+    },
+    {
+      "id": "c077b79c-ff90-4afe-a86a-97927033f579",
+      "categoryId": "6866f4fa-f2e4-42e2-bb7e-64e883881dd1",
+      "category": "Doces e geleias",
+      "name": "Geleias Bernadete",
+      "description": "Geleia de frutas para acompanhar queijos e pães.",
+      "image": "/images/geleia.webp",
+      "active": true,
+      "available": true,
+      "featured": false,
+      "demo": true,
+      "variants": [
+        {
+          "id": "459eb856-c3be-4a6c-97e2-8698d94b2c04",
+          "label": "220 g",
+          "price": 2390
+        }
+      ]
+    },
+    {
+      "id": "16cb1b7a-5fd9-4997-aede-f0aabd93d5f5",
+      "categoryId": "c4fe765c-bd2f-4468-b431-3801326b3f2f",
+      "category": "Leite e iogurtes",
+      "name": "Iogurte Natural",
+      "description": "Iogurte de sabor suave para combinar com frutas ou geleia.",
+      "image": "/images/leite.webp",
+      "active": true,
+      "available": true,
+      "featured": false,
+      "demo": true,
+      "variants": [
+        {
+          "id": "4c4c8d7c-eadb-4af2-ac4f-0b089e7512f1",
+          "label": "500 g",
+          "price": 1590
+        }
+      ]
+    },
+    {
+      "id": "ebd8b9c1-90be-4b31-aa45-f7550710a8b0",
+      "categoryId": "c4fe765c-bd2f-4468-b431-3801326b3f2f",
+      "category": "Leite e iogurtes",
+      "name": "Iogurtes Saborizados",
+      "description": "Iogurte cremoso. Os sabores disponíveis são demonstrativos.",
+      "image": "/images/leite.webp",
+      "active": true,
+      "available": true,
+      "featured": false,
+      "demo": true,
+      "variants": [
+        {
+          "id": "eea46b3e-01ab-4ef8-932b-47eaee8151c8",
+          "label": "Morango · 300 ml",
+          "price": 1090
+        },
+        {
+          "id": "8ca04b1d-c64a-4039-909c-624a66318715",
+          "label": "Coco · 300 ml",
+          "price": 1090
+        }
+      ]
+    },
+    {
+      "id": "a093cdcb-4803-4653-98b3-48ca5613d625",
+      "categoryId": "84e00981-8cac-48f1-8409-6c300cbeb004",
+      "category": "Queijos",
+      "name": "Kit Queijo e Geleia",
+      "description": "Combinação demonstrativa de queijo selecionado e geleia.",
+      "image": "/images/geleia.webp",
+      "active": true,
+      "available": false,
+      "featured": false,
+      "demo": true,
+      "variants": [
+        {
+          "id": "1065ab80-3e16-42d9-8419-2f5ee1166e47",
+          "label": "1 kit",
+          "price": 5490
+        }
+      ]
+    },
+    {
+      "id": "5a4ab46f-6193-40e3-ae56-5a35bf9fc343",
+      "categoryId": "c4fe765c-bd2f-4468-b431-3801326b3f2f",
+      "category": "Leite e iogurtes",
+      "name": "Leite A2A2 Pasteurizado",
+      "description": "Leite pasteurizado para servir gelado ou usar em receitas.",
+      "image": "/images/leite.webp",
+      "active": true,
+      "available": true,
+      "featured": false,
+      "demo": true,
+      "variants": [
+        {
+          "id": "6ba897f1-fa7c-4a4d-a7be-883a6c818b49",
+          "label": "1 L",
+          "price": 1190
+        }
+      ]
+    },
+    {
+      "id": "17caad1c-f22c-4ba6-ac75-7d7d82cd66ef",
+      "categoryId": "84e00981-8cac-48f1-8409-6c300cbeb004",
+      "category": "Queijos",
+      "name": "Meia Cura Poesia",
+      "description": "Queijo de média maturação, para fatiar e servir à mesa.",
+      "image": "/images/korina.webp",
+      "active": true,
+      "available": true,
+      "featured": false,
+      "demo": true,
+      "variants": [
+        {
+          "id": "c5286402-b92e-406a-afc3-399980bad5ae",
+          "label": "400 g",
+          "price": 3690
+        }
+      ]
+    },
+    {
+      "id": "afd99ba2-8aab-4796-a558-af878347efd1",
+      "categoryId": "84e00981-8cac-48f1-8409-6c300cbeb004",
+      "category": "Queijos",
+      "name": "Parmesão Premium",
+      "description": "Queijo de massa firme, com sabor mais intenso.",
+      "image": "/images/korina.webp",
+      "active": true,
+      "available": true,
+      "featured": false,
+      "demo": true,
+      "variants": [
+        {
+          "id": "e877b70c-0876-4b9b-b45a-a9f25f60763a",
+          "label": "250 g",
+          "price": 4290
+        }
+      ]
+    },
+    {
+      "id": "45de44a9-8fa5-4361-a468-5a5adcc9061a",
+      "categoryId": "84e00981-8cac-48f1-8409-6c300cbeb004",
+      "category": "Queijos",
+      "name": "Queijo Frescal",
+      "description": "Massa branca, macia e úmida, com sabor suave.",
+      "image": "/images/frescal.webp",
+      "active": true,
+      "available": true,
+      "featured": false,
+      "demo": true,
+      "variants": [
+        {
+          "id": "50af639f-cc5a-4e72-8937-e909cce2441d",
+          "label": "400 g",
+          "price": 2490
+        }
+      ]
+    }
+  ],
+  "orders": [
+    {
+      "id": "1a2f0014-fb13-46bb-8ac7-02e8101d2d82",
+      "number": "8",
+      "createdAt": "2026-12-11T20:47:51.856Z",
+      "status": "completed",
+      "demo": true,
+      "customer": {
+        "name": "Hugo Pereira",
+        "phone": "00000000000"
+      },
+      "fulfillment": "pickup",
+      "address": null,
+      "payment": "cash",
+      "items": [
+        {
+          "name": "Iogurte Natural",
+          "notes": "",
+          "variant": "500 g",
+          "quantity": 2,
+          "productId": "16cb1b7a-5fd9-4997-aede-f0aabd93d5f5",
+          "unitPrice": 1590,
+          "variantId": "4c4c8d7c-eadb-4af2-ac4f-0b089e7512f1"
+        },
+        {
+          "name": "Coalhadas",
+          "notes": "",
+          "variant": "200 g",
+          "quantity": 1,
+          "productId": "2dafadeb-15d2-43cf-9c7a-749cde6bee85",
+          "unitPrice": 2690,
+          "variantId": "331571af-d6fb-420c-b838-ddd94148de78"
+        }
+      ],
+      "notes": "",
+      "subtotal": 5870,
+      "fee": 0,
+      "discount": 0,
+      "total": 5870,
+      "history": [
+        {
+          "at": "2026-12-11T20:47:51.856Z",
+          "status": "received"
+        },
+        {
+          "at": "2026-12-11T20:47:51.856Z",
+          "status": "confirmed"
+        },
+        {
+          "at": "2026-12-11T20:47:51.856Z",
+          "status": "preparing"
+        },
+        {
+          "at": "2026-12-11T20:47:51.856Z",
+          "status": "ready"
+        },
+        {
+          "at": "2026-12-11T20:47:51.856Z",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "id": "444dbf99-a427-4d14-a4d6-7cd586806453",
+      "number": "7",
+      "createdAt": "2026-12-11T20:47:51.855Z",
+      "status": "cancelled",
+      "demo": true,
+      "customer": {
+        "name": "Gabriela Lima",
+        "phone": "00000000000"
+      },
+      "fulfillment": "pickup",
+      "address": null,
+      "payment": "pix",
+      "items": [
+        {
+          "name": "Leite A2A2 Pasteurizado",
+          "notes": "",
+          "variant": "1 L",
+          "quantity": 1,
+          "productId": "5a4ab46f-6193-40e3-ae56-5a35bf9fc343",
+          "unitPrice": 1190,
+          "variantId": "6ba897f1-fa7c-4a4d-a7be-883a6c818b49"
+        },
+        {
+          "name": "Iogurtes Saborizados",
+          "notes": "",
+          "variant": "Morango · 300 ml",
+          "quantity": 1,
+          "productId": "ebd8b9c1-90be-4b31-aa45-f7550710a8b0",
+          "unitPrice": 1090,
+          "variantId": "eea46b3e-01ab-4ef8-932b-47eaee8151c8"
+        }
+      ],
+      "notes": "",
+      "subtotal": 2280,
+      "fee": 0,
+      "discount": 0,
+      "total": 2280,
+      "history": [
+        {
+          "at": "2026-12-11T20:47:51.855Z",
+          "status": "received"
+        },
+        {
+          "at": "2026-12-11T20:47:51.855Z",
+          "status": "cancelled"
+        }
+      ]
+    },
+    {
+      "id": "9d4321ba-521f-4e28-b67f-84800c1adcd5",
+      "number": "6",
+      "createdAt": "2026-12-11T20:47:51.854Z",
+      "status": "completed",
+      "demo": true,
+      "customer": {
+        "name": "Felipe Costa",
+        "phone": "00000000000"
+      },
+      "fulfillment": "pickup",
+      "address": null,
+      "payment": "card",
+      "items": [
+        {
+          "name": "Meia Cura Poesia",
+          "notes": "",
+          "variant": "400 g",
+          "quantity": 3,
+          "productId": "17caad1c-f22c-4ba6-ac75-7d7d82cd66ef",
+          "unitPrice": 3690,
+          "variantId": "c5286402-b92e-406a-afc3-399980bad5ae"
+        },
+        {
+          "name": "Iogurte Natural",
+          "notes": "",
+          "variant": "500 g",
+          "quantity": 1,
+          "productId": "16cb1b7a-5fd9-4997-aede-f0aabd93d5f5",
+          "unitPrice": 1590,
+          "variantId": "4c4c8d7c-eadb-4af2-ac4f-0b089e7512f1"
+        }
+      ],
+      "notes": "",
+      "subtotal": 12660,
+      "fee": 0,
+      "discount": 0,
+      "total": 12660,
+      "history": [
+        {
+          "at": "2026-12-11T20:47:51.854Z",
+          "status": "received"
+        },
+        {
+          "at": "2026-12-11T20:47:51.854Z",
+          "status": "confirmed"
+        },
+        {
+          "at": "2026-12-11T20:47:51.854Z",
+          "status": "preparing"
+        },
+        {
+          "at": "2026-12-11T20:47:51.854Z",
+          "status": "ready"
+        },
+        {
+          "at": "2026-12-11T20:47:51.854Z",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "id": "b959327f-2b29-4c55-a8b2-a9b0bf03b61b",
+      "number": "5",
+      "createdAt": "2026-12-11T20:47:51.853Z",
+      "status": "out",
+      "demo": true,
+      "customer": {
+        "name": "Elisa Rocha",
+        "phone": "00000000000"
+      },
+      "fulfillment": "delivery",
+      "address": {
+        "number": "20",
+        "street": "Rua da Serra",
+        "district": "Bairro demonstrativo",
+        "postalCode": "00000000"
+      },
+      "payment": "cash",
+      "items": [
+        {
+          "name": "Parmesão Premium",
+          "notes": "",
+          "variant": "250 g",
+          "quantity": 2,
+          "productId": "afd99ba2-8aab-4796-a558-af878347efd1",
+          "unitPrice": 4290,
+          "variantId": "e877b70c-0876-4b9b-b45a-a9f25f60763a"
+        },
+        {
+          "name": "Leite A2A2 Pasteurizado",
+          "notes": "",
+          "variant": "1 L",
+          "quantity": 1,
+          "productId": "5a4ab46f-6193-40e3-ae56-5a35bf9fc343",
+          "unitPrice": 1190,
+          "variantId": "6ba897f1-fa7c-4a4d-a7be-883a6c818b49"
+        }
+      ],
+      "notes": "",
+      "subtotal": 9770,
+      "fee": 900,
+      "discount": 0,
+      "total": 10670,
+      "history": [
+        {
+          "at": "2026-12-11T20:47:51.853Z",
+          "status": "received"
+        },
+        {
+          "at": "2026-12-11T20:47:51.853Z",
+          "status": "confirmed"
+        },
+        {
+          "at": "2026-12-11T20:47:51.853Z",
+          "status": "preparing"
+        },
+        {
+          "at": "2026-12-11T20:47:51.853Z",
+          "status": "out"
+        }
+      ]
+    },
+    {
+      "id": "23129f0c-5488-4aa6-a761-38b2aca134db",
+      "number": "4",
+      "createdAt": "2026-12-11T20:47:51.852Z",
+      "status": "ready",
+      "demo": true,
+      "customer": {
+        "name": "Daniel Almeida",
+        "phone": "00000000000"
+      },
+      "fulfillment": "pickup",
+      "address": null,
+      "payment": "pix",
+      "items": [
+        {
+          "name": "Queijo Frescal",
+          "notes": "",
+          "variant": "400 g",
+          "quantity": 1,
+          "productId": "45de44a9-8fa5-4361-a468-5a5adcc9061a",
+          "unitPrice": 2490,
+          "variantId": "50af639f-cc5a-4e72-8937-e909cce2441d"
+        },
+        {
+          "name": "Meia Cura Poesia",
+          "notes": "",
+          "variant": "400 g",
+          "quantity": 1,
+          "productId": "17caad1c-f22c-4ba6-ac75-7d7d82cd66ef",
+          "unitPrice": 3690,
+          "variantId": "c5286402-b92e-406a-afc3-399980bad5ae"
+        }
+      ],
+      "notes": "",
+      "subtotal": 6180,
+      "fee": 0,
+      "discount": 0,
+      "total": 6180,
+      "history": [
+        {
+          "at": "2026-12-11T20:47:51.852Z",
+          "status": "received"
+        },
+        {
+          "at": "2026-12-11T20:47:51.852Z",
+          "status": "confirmed"
+        },
+        {
+          "at": "2026-12-11T20:47:51.852Z",
+          "status": "preparing"
+        },
+        {
+          "at": "2026-12-11T20:47:51.852Z",
+          "status": "ready"
+        }
+      ]
+    },
+    {
+      "id": "fd216d60-185b-45f0-a130-62151d17c542",
+      "number": "3",
+      "createdAt": "2026-12-11T20:47:51.851Z",
+      "status": "preparing",
+      "demo": true,
+      "customer": {
+        "name": "Clara Martins",
+        "phone": "00000000000"
+      },
+      "fulfillment": "pickup",
+      "address": null,
+      "payment": "card",
+      "items": [
+        {
+          "name": "Doce de Leite",
+          "notes": "",
+          "variant": "350 g",
+          "quantity": 3,
+          "productId": "cd72af58-4848-41ef-958f-d60a7321e314",
+          "unitPrice": 2690,
+          "variantId": "9756e767-1ae0-426a-a8dc-67e32898556f"
+        },
+        {
+          "name": "Parmesão Premium",
+          "notes": "",
+          "variant": "250 g",
+          "quantity": 1,
+          "productId": "afd99ba2-8aab-4796-a558-af878347efd1",
+          "unitPrice": 4290,
+          "variantId": "e877b70c-0876-4b9b-b45a-a9f25f60763a"
+        }
+      ],
+      "notes": "Separar em duas embalagens.",
+      "subtotal": 12360,
+      "fee": 0,
+      "discount": 0,
+      "total": 12360,
+      "history": [
+        {
+          "at": "2026-12-11T20:47:51.851Z",
+          "status": "received"
+        },
+        {
+          "at": "2026-12-11T20:47:51.851Z",
+          "status": "confirmed"
+        },
+        {
+          "at": "2026-12-11T20:47:51.851Z",
+          "status": "preparing"
+        }
+      ]
+    },
+    {
+      "id": "58222576-1c3e-4618-81fe-45b706607bcf",
+      "number": "2",
+      "createdAt": "2026-12-11T20:47:51.849Z",
+      "status": "confirmed",
+      "demo": true,
+      "customer": {
+        "name": "Bruno dos Santos",
+        "phone": "00000000000"
+      },
+      "fulfillment": "pickup",
+      "address": null,
+      "payment": "cash",
+      "items": [
+        {
+          "name": "Queijo Nozinho",
+          "notes": "",
+          "variant": "200 g",
+          "quantity": 2,
+          "productId": "fe9bbe3d-fcf2-4132-994b-e23f00a71d84",
+          "unitPrice": 2190,
+          "variantId": "434bc21b-d59c-4b52-b03f-0539017f5459"
+        },
+        {
+          "name": "Queijo Frescal",
+          "notes": "",
+          "variant": "400 g",
+          "quantity": 1,
+          "productId": "45de44a9-8fa5-4361-a468-5a5adcc9061a",
+          "unitPrice": 2490,
+          "variantId": "50af639f-cc5a-4e72-8937-e909cce2441d"
+        }
+      ],
+      "notes": "",
+      "subtotal": 6870,
+      "fee": 0,
+      "discount": 0,
+      "total": 6870,
+      "history": [
+        {
+          "at": "2026-12-11T20:47:51.849Z",
+          "status": "received"
+        },
+        {
+          "at": "2026-12-11T20:47:51.849Z",
+          "status": "confirmed"
+        }
+      ]
+    },
+    {
+      "id": "0e5bda44-e8f6-4525-92f4-999cf0b0d909",
+      "number": "1",
+      "createdAt": "2026-12-11T20:47:51.805Z",
+      "status": "received",
+      "demo": true,
+      "customer": {
+        "name": "Ana da Silva",
+        "phone": "00000000000"
+      },
+      "fulfillment": "pickup",
+      "address": null,
+      "payment": "pix",
+      "items": [
+        {
+          "name": "Parmesão Jovem Korina",
+          "notes": "",
+          "variant": "250 g",
+          "quantity": 1,
+          "productId": "e0d27f46-eaa9-4bd2-b381-995f0eaff964",
+          "unitPrice": 3290,
+          "variantId": "45a6e341-60ba-4b8f-886d-c234ad9225c8"
+        },
+        {
+          "name": "Doce de Leite",
+          "notes": "",
+          "variant": "350 g",
+          "quantity": 1,
+          "productId": "cd72af58-4848-41ef-958f-d60a7321e314",
+          "unitPrice": 2690,
+          "variantId": "9756e767-1ae0-426a-a8dc-67e32898556f"
+        }
+      ],
+      "notes": "",
+      "subtotal": 5980,
+      "fee": 0,
+      "discount": 0,
+      "total": 5980,
+      "history": [
+        {
+          "at": "2026-12-11T20:47:51.805Z",
+          "status": "received"
+        }
+      ]
+    }
+  ],
+  "tokens": {}
+}

@@ -1,12 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { z } from "zod";
 import { database, transaction, type Database } from "./db";
-import { type Category, type Order, type OrderItem, type Product, type Settings, type Status, nextStatuses } from "./model";
+import { type Category, type Order, type Product, type Settings, type Status, nextStatuses } from "./model";
 import { type categorySchema, type checkoutSchema, type productSchema } from "./validation";
 
-export class StoreError extends Error {
-  constructor(message: string, readonly status = 400) { super(message); }
-}
+import { categorySlug, priceOrder, StoreError } from "./order-rules";
+
+export { StoreError } from "./order-rules";
 
 export const defaultSettings: Settings = {
   name: "Queijaria DalBello", logo: "", phone: "", whatsapp: "", address: "", hours: "",
@@ -59,8 +59,7 @@ export async function writeProduct(input: z.infer<typeof productSchema>, id?: st
 const sqlCode = (error: unknown) => typeof error === "object" && error && "code" in error ? error.code : null;
 
 export async function writeCategory(input: z.infer<typeof categorySchema>, id?: string) {
-  const slug = input.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  if (!slug) throw new StoreError("Use letras ou números no nome da categoria.");
+  const slug = categorySlug(input.name);
   try {
     await database().query(`INSERT INTO categories (id, name, slug) VALUES ($1,$2,$3)
       ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, slug = EXCLUDED.slug`, [id ?? randomUUID(), input.name, slug]);
@@ -89,28 +88,10 @@ export async function checkout(input: z.infer<typeof checkoutSchema>) {
     const existing = await findOrderByHash(tokenHash, db);
     if (existing) return { token: input.requestKey, number: existing.number };
     const settings = await getSettings(db, true);
-    if (!settings.accepting) throw new StoreError(settings.message || "Os pedidos estão indisponíveis.", 409);
-    if (!settings.fulfillment.includes(input.fulfillment)) throw new StoreError("Forma de recebimento indisponível.");
-    if (!settings.payments.includes(input.payment)) throw new StoreError("Forma de pagamento indisponível.");
-
     const ids = [...new Set(input.lines.map((line) => line.productId))];
     const { rows } = await db.query<Product>(`SELECT ${productColumns} FROM products p JOIN categories c
       ON p.category_id = c.id WHERE p.id = ANY($1::uuid[]) ORDER BY p.id FOR SHARE OF p`, [ids]);
-    const byId = new Map(rows.map((product) => [product.id, product]));
-    const items: OrderItem[] = input.lines.map((line) => {
-      const product = byId.get(line.productId);
-      const variant = product?.variants.find((option) => option.id === line.variantId);
-      if (!product?.active || !product.available || !variant) {
-        throw new StoreError("Um item ficou indisponível. Atualize o carrinho antes de continuar.", 409);
-      }
-      return { ...line, name: product.name, variant: variant.label, unitPrice: variant.price };
-    });
-    const subtotal = items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
-    if (subtotal < settings.minimum) throw new StoreError("O subtotal está abaixo do valor mínimo de pedido.");
-    const fee = input.fulfillment === "delivery" ? settings.deliveryFee : 0;
-    if (input.quote && (input.quote.subtotal !== subtotal || input.quote.fee !== fee)) {
-      throw new StoreError("O preço dos produtos ou da entrega mudou. Recarregue a página e confira o novo total.", 409);
-    }
+    const { items, subtotal, fee, total } = priceOrder(input, settings, rows);
     const history = [{ status: "received", at: new Date().toISOString() }];
     const { rows: inserted } = await db.query<{ number: string }>(`INSERT INTO orders
       (id, token_hash, status, demo, customer, fulfillment, address, payment, items, notes, subtotal, fee, total, history)
@@ -118,7 +99,7 @@ export async function checkout(input: z.infer<typeof checkoutSchema>) {
       ON CONFLICT (token_hash) DO NOTHING RETURNING number::text`,
     [randomUUID(), tokenHash, settings.demo, JSON.stringify(input.customer), input.fulfillment,
       input.fulfillment === "delivery" ? JSON.stringify(input.address) : null, input.payment, JSON.stringify(items),
-      input.notes, subtotal, fee, subtotal + fee, JSON.stringify(history)]);
+      input.notes, subtotal, fee, total, JSON.stringify(history)]);
     const number = inserted[0]?.number ?? (await findOrderByHash(tokenHash, db))?.number;
     if (!number) throw new Error("Pedido sem número.");
     return { token: input.requestKey, number };

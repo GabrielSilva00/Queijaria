@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "@fontsource/baskervville/400.css";
 import "@fontsource-variable/instrument-sans";
+import { usesDemoJson } from "@/lib/storage-mode";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -17,5 +18,5 @@ export const metadata: Metadata = {
 };
 
 export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="pt-BR"><body><a className="skip-link" href="#conteudo">Ir para o conteúdo</a>{children}</body></html>;
+  return <html lang="pt-BR"><body data-storage={usesDemoJson() ? "json" : "postgres"}><a className="skip-link" href="#conteudo">Ir para o conteúdo</a>{children}</body></html>;
 }

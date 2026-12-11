@@ -19,7 +19,7 @@ export function useMutation() {
       await post(path, payload);
       setSuccess(message);
       done?.();
-      router.refresh();
+      if (document.body.dataset.storage !== "json") router.refresh();
     } catch (error) {
       setError(messageOf(error));
     } finally {

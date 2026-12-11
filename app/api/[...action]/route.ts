@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { currentAdmin, signIn, signOut, takeRateLimit } from "@/lib/auth";
+import { usesDemoJson } from "@/lib/storage-mode";
 import { assertOrigin, errorResponse, parseBody } from "@/lib/http";
 import { changeStatus, checkout, removeCategory, removeProduct, saveSettings, StoreError, writeCategory, writeProduct } from "@/lib/store";
 import { categorySchema, checkoutSchema, loginSchema, productSchema, settingsSchema, statusSchema } from "@/lib/validation";
@@ -10,6 +11,9 @@ const idBody = z.object({ id: z.uuid() });
 export async function POST(request: Request, context: { params: Promise<{ action: string[] }> }) {
   try {
     assertOrigin(request);
+    if (usesDemoJson()) {
+      return Response.json({ error: "Nesta demonstração, os dados são salvos no navegador." }, { status: 503 });
+    }
     const { action } = await context.params;
     const route = action.join("/");
     if (route === "orders") {

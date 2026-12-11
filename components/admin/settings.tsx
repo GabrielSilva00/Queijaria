@@ -10,7 +10,7 @@ const contactFields = [
   ["hours", "Horários de funcionamento", 300], ["maps", "Link do Google Maps", 500], ["instagram", "Link do Instagram", 500],
 ] as const;
 
-export function SettingsForm({ settings }: { settings: Settings }) {
+export function SettingsForm({ settings, local = false }: { settings: Settings; local?: boolean }) {
   const { pending, error, success, run } = useMutation();
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -19,7 +19,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
     const contact = Object.fromEntries(contactFields.map(([key]) => [key, data.get(key)]));
     void run("admin/settings", {
       ...contact, story: data.get("story"), message: data.get("message"), pixInstructions: data.get("pixInstructions"),
-      demo: data.has("demo"), accepting: data.has("accepting"), fulfillment: data.getAll("fulfillment"),
+      demo: local || data.has("demo"), accepting: data.has("accepting"), fulfillment: data.getAll("fulfillment"),
       payments: data.getAll("payment"), deliveryFee: parsePrice(data.get("deliveryFee")), minimum: parsePrice(data.get("minimum")),
     }, "Configurações salvas.");
   }
@@ -34,7 +34,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
     <section className="panel stack"><h2>Operação dos pedidos</h2>
       <fieldset className="flag-options"><legend>Funcionamento</legend>
         <label><input type="checkbox" name="accepting" defaultChecked={settings.accepting} /> Receber pedidos online</label>
-        <label><input type="checkbox" name="demo" defaultChecked={settings.demo} /> Identificar a loja como demonstração</label>
+        {!local && <label><input type="checkbox" name="demo" defaultChecked={settings.demo} /> Identificar a loja como demonstração</label>}
       </fieldset>
       <label className="field">Mensagem quando indisponível<textarea name="message" defaultValue={settings.message} rows={2} maxLength={300} /></label>
       <div className="form-grid">

@@ -7,9 +7,7 @@ import { cartKey, money, type CartLine, type Product } from "@/lib/model";
 import { lineSchema } from "@/lib/validation";
 import { Dialog } from "./dialog";
 
-const storageKey = "dalbello-cart-v1";
-
-function useCartState(products: Product[]) {
+function useCartState(products: Product[], storageKey: string) {
   const [lines, setLines] = useState<CartLine[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [opened, setOpened] = useState(false);
@@ -21,11 +19,11 @@ function useCartState(products: Product[]) {
       if (parsed.success) setLines(parsed.data);
     } catch { /* Storage can be disabled by the browser. */ }
     setLoaded(true);
-  }, []);
+  }, [storageKey]);
   useEffect(() => {
     if (!loaded) return;
     try { localStorage.setItem(storageKey, JSON.stringify(lines)); } catch { /* Keep the in-memory cart. */ }
-  }, [lines, loaded]);
+  }, [lines, loaded, storageKey]);
   useEffect(() => {
     if (!notice) return;
     const timeout = setTimeout(() => setNotice(""), 2800);
@@ -77,8 +75,10 @@ export function useCart() {
   return value;
 }
 
-export function CartProvider({ products, children }: { products: Product[]; children: ReactNode }) {
-  const state = useCartState(products);
+export function CartProvider({ products, children, storageKey = "dalbello-cart-v1" }: {
+  products: Product[]; children: ReactNode; storageKey?: string;
+}) {
+  const state = useCartState(products, storageKey);
   return <CartContext.Provider value={state}>
     {children}
     <p className={state.notice ? "toast" : "sr-only"} role="status">{state.notice}</p>

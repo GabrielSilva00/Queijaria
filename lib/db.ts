@@ -9,7 +9,7 @@ type GlobalDatabase = typeof globalThis & { dalbelloPool?: Pool; dalbelloLocal?:
 const globalDatabase = globalThis as GlobalDatabase;
 
 function connect() {
-  const connectionString = process.env.DATABASE_URL;
+  const connectionString = process.env.DATABASE_URL?.trim();
   if (connectionString) {
     return globalDatabase.dalbelloPool ??= new Pool({ connectionString, max: 5 });
   }
