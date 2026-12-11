@@ -1,0 +1,65 @@
+import { z } from "zod";
+import { currentAdmin, signIn, signOut, takeRateLimit } from "@/lib/auth";
+import { assertOrigin, errorResponse, parseBody } from "@/lib/http";
+import { changeStatus, checkout, removeCategory, removeProduct, saveSettings, StoreError, writeCategory, writeProduct } from "@/lib/store";
+import { categorySchema, checkoutSchema, loginSchema, productSchema, settingsSchema, statusSchema } from "@/lib/validation";
+
+export const runtime = "nodejs";
+const idBody = z.object({ id: z.uuid() });
+
+export async function POST(request: Request, context: { params: Promise<{ action: string[] }> }) {
+  try {
+    assertOrigin(request);
+    const { action } = await context.params;
+    const route = action.join("/");
+    if (route === "orders") {
+      const input = await parseBody(request, checkoutSchema);
+      if (!(await takeRateLimit("checkout:" + input.customer.phone, 20, 900))) throw new StoreError("Aguarde alguns minutos para enviar outro pedido.", 429);
+      return Response.json(await checkout(input), { status: 201 });
+    }
+    if (route === "auth/login") {
+      const input = await parseBody(request, loginSchema);
+      const ip = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+      if (!(await takeRateLimit("login-ip:" + ip, 60, 900)) || !(await takeRateLimit("login-email:" + input.email, 12, 900))) {
+        throw new StoreError("Muitas tentativas. Aguarde alguns minutos.", 429);
+      }
+      if (!(await signIn(input.email, input.password))) throw new StoreError("E-mail ou senha inválidos.", 401);
+      return Response.json({ ok: true });
+    }
+    if (!(await currentAdmin())) throw new StoreError("Entre no painel para continuar.", 401);
+    switch (route) {
+      case "auth/logout":
+        await signOut();
+        break;
+      case "admin/status": {
+        const input = await parseBody(request, idBody.extend({ status: statusSchema }));
+        await changeStatus(input.id, input.status);
+        break;
+      }
+      case "admin/products": {
+        const input = await parseBody(request, productSchema.extend({ id: z.uuid().optional() }));
+        await writeProduct(input, input.id);
+        break;
+      }
+      case "admin/products/delete":
+        await removeProduct((await parseBody(request, idBody)).id);
+        break;
+      case "admin/categories": {
+        const input = await parseBody(request, categorySchema.extend({ id: z.uuid().optional() }));
+        await writeCategory(input, input.id);
+        break;
+      }
+      case "admin/categories/delete":
+        await removeCategory((await parseBody(request, idBody)).id);
+        break;
+      case "admin/settings":
+        await saveSettings(await parseBody(request, settingsSchema));
+        break;
+      default:
+        return Response.json({ error: "Operação não encontrada." }, { status: 404 });
+    }
+    return Response.json({ ok: true });
+  } catch (error) {
+    return errorResponse(error);
+  }
+}
