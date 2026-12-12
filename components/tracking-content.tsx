@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CheckCircle2, MessageCircle } from "lucide-react";
 import { OrderSummary, StatusBadge } from "@/components/order-summary";
 import { TrackActions } from "@/components/track-actions";
-import { dateTime, money, orderNumber, statusLabels, whatsappLink, type Order, type Settings } from "@/lib/model";
+import { dateTime, money, orderNumber, statusLabel, whatsappLink, type Order, type Settings } from "@/lib/model";
 
 export function TrackingContent({ order, settings, local = false }: { order: Order; settings: Settings; local?: boolean }) {
   const summary = [`Pedido ${orderNumber(order.number)}${order.demo ? " (demonstração)" : ""}`,
@@ -10,13 +10,13 @@ export function TrackingContent({ order, settings, local = false }: { order: Ord
   return <section className="shell section tracking">
     <div className="track-heading"><CheckCircle2 size={34} /><div>
       <span className="eyebrow">Acompanhe seu pedido</span><h1>Pedido {orderNumber(order.number)}</h1>
-      <p>{order.customer.name}, seu pedido foi registrado.</p>
+      <p>{order.fulfillment === "table" ? "Pedido da mesa " + order.tableNumber + " registrado." : order.customer.name + ", seu pedido foi registrado."}</p>
     </div></div>
     {order.demo && <p className="demo-note">Pedido de demonstração. Nenhum pagamento é devido.</p>}
     <div className="checkout-grid">
-      <div className="panel stack"><div className="section-heading"><h2>Andamento</h2><StatusBadge status={order.status} /></div>
+      <div className="panel stack"><div className="section-heading"><h2>Andamento</h2><StatusBadge status={order.status} fulfillment={order.fulfillment} /></div>
         <ol className="timeline">{order.history.map((entry, index) => <li key={index}>
-          <strong>{statusLabels[entry.status]}</strong><time dateTime={entry.at}>{dateTime(entry.at)}</time>
+          <strong>{statusLabel(entry.status, order.fulfillment)}</strong><time dateTime={entry.at}>{dateTime(entry.at)}</time>
         </li>)}</ol>
         {local ? <p className="muted">Este pedido fica salvo neste navegador. O andamento é atualizado automaticamente.</p> : <>
           <TrackActions />

@@ -1,16 +1,20 @@
 import Link from "next/link";
-import { BarChart3, ClipboardList, LayoutDashboard, ListTree, Package, Settings2 } from "lucide-react";
+import { BarChart3, ClipboardList, LayoutDashboard, ListTree, Package, Settings2, CookingPot, QrCode, Utensils } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { CategoriesEditor, Inventory } from "@/components/admin/inventory";
 import { Logout } from "@/components/admin/login";
 import { OrdersTable } from "@/components/admin/orders";
 import { Dashboard, DateFilter, Reports } from "@/components/admin/reports";
+import { TableEditor } from "./table-editor";
+import { TableQueue } from "./table-queue";
 import { SettingsForm } from "@/components/admin/settings";
-import { localDate, type Category, type Order, type Product, type Settings } from "@/lib/model";
+import { localDate, type Category, type Order, type Product, type ServiceTable, type Settings } from "@/lib/model";
 
 
-export const tabs = [
+const tabs = [
   { id: "inicio", label: "Visão geral", icon: LayoutDashboard }, { id: "pedidos", label: "Pedidos", icon: ClipboardList },
+  { id: "mesas", label: "Mesas", icon: QrCode }, { id: "bancada", label: "Bancada", icon: CookingPot },
+  { id: "salao", label: "Garçons", icon: Utensils },
   { id: "produtos", label: "Produtos", icon: Package }, { id: "categorias", label: "Categorias", icon: ListTree },
   { id: "configuracoes", label: "Configurações", icon: Settings2 }, { id: "relatorios", label: "Relatórios", icon: BarChart3 },
 ] as const;
@@ -31,9 +35,9 @@ export function adminWindow(params: AdminParams) {
   return { tabId, today, recentFrom, to: validDate(params.to) ?? today, from: validDate(params.from) ?? recentFrom };
 }
 
-export function AdminContent({ window, settings, datedOrders, groups, listings, demo = false, local = false }: {
+export function AdminContent({ window, settings, datedOrders, groups, listings, tables = [], demo = false, local = false }: {
   window: ReturnType<typeof adminWindow>; settings: Settings; datedOrders: Order[];
-  groups: Category[]; listings: Product[]; demo?: boolean; local?: boolean;
+  groups: Category[]; listings: Product[]; tables?: ServiceTable[]; demo?: boolean; local?: boolean;
 }) {
   const { tabId, today, from, to } = window;
   const tab = tabs.find((item) => item.id === tabId) ?? tabs[0];
@@ -54,6 +58,8 @@ export function AdminContent({ window, settings, datedOrders, groups, listings, 
         {(tab.id === "pedidos" || tab.id === "relatorios") && from > to && <p className="error" role="alert">A data inicial precisa ser anterior à data final.</p>}
         {tab.id === "pedidos" && <OrdersTable orders={datedOrders} />}
         {tab.id === "relatorios" && <Reports orders={datedOrders} />}
+        {tab.id === "mesas" && <TableEditor tables={tables} local={local} />}
+        {(tab.id === "bancada" || tab.id === "salao") && <TableQueue orders={datedOrders} room={tab.id === "salao"} local={local} />}
         {tab.id === "produtos" && <Inventory products={listings} categories={groups} />}
         {tab.id === "categorias" && <CategoriesEditor categories={groups} products={listings} />}
         {tab.id === "configuracoes" && <SettingsForm settings={settings} local={local} />}

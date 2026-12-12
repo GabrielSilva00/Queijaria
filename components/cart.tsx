@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { cartKey, money, type CartLine, type Product } from "@/lib/model";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { cartKey, money, type CartLine, type Product, type TableAccess } from "@/lib/model";
 import { lineSchema } from "@/lib/validation";
 import { Dialog } from "./dialog";
+import { messageOf, post } from "@/lib/client";
 
 function useCartState(products: Product[], storageKey: string) {
   const [lines, setLines] = useState<CartLine[]>([]);
@@ -75,14 +76,16 @@ export function useCart() {
   return value;
 }
 
-export function CartProvider({ products, children, storageKey = "dalbello-cart-v1" }: {
-  products: Product[]; children: ReactNode; storageKey?: string;
+type TableCheckout = { table: TableAccess; accepting: boolean; onSent: (order: { token: string; number: string }) => void };
+
+export function CartProvider({ products, children, storageKey = "dalbello-cart-v1", tableCheckout }: {
+  products: Product[]; children: ReactNode; storageKey?: string; tableCheckout?: TableCheckout;
 }) {
   const state = useCartState(products, storageKey);
   return <CartContext.Provider value={state}>
     {children}
     <p className={state.notice ? "toast" : "sr-only"} role="status">{state.notice}</p>
-    <CartDrawer />
+    <CartDrawer tableCheckout={tableCheckout} />
   </CartContext.Provider>;
 }
 
@@ -94,13 +97,16 @@ export function Quantity({ value, change, label = "Quantidade" }: { value: numbe
   </div>;
 }
 
-function CartDrawer() {
+function CartDrawer({ tableCheckout }: { tableCheckout?: TableCheckout }) {
   const cart = useCart();
-  return <Dialog title="Seu carrinho" open={cart.opened} onClose={() => cart.setOpened(false)} className="cart-drawer">
+  const [sendingTableOrder, setSendingTableOrder] = useState(false);
+  return <Dialog title={tableCheckout ? "Revisar pedido · Mesa " + tableCheckout.table.number : "Seu carrinho"} open={cart.opened} onClose={() => { if (!sendingTableOrder) cart.setOpened(false); }} dismissible={!sendingTableOrder} className="cart-drawer">
     {!cart.count ? <div className="empty"><ShoppingBag size={28} /><p>Seu carrinho está vazio.</p>
-      <Link className="button" href="/catalogo" onClick={() => cart.setOpened(false)}>Ver catálogo</Link></div>
+      {tableCheckout
+        ? <button className="button" type="button" onClick={() => cart.setOpened(false)}>Voltar ao cardápio</button>
+        : <Link className="button" href="/catalogo" onClick={() => cart.setOpened(false)}>Ver catálogo</Link>}</div>
       : <>
-        <ul className="cart-lines">{cart.entries.map(({ line, product, variant }) => <li key={cartKey(line)}>
+        <fieldset disabled={sendingTableOrder}><legend className="sr-only">Itens do pedido</legend><ul className="cart-lines">{cart.entries.map(({ line, product, variant }) => <li key={cartKey(line)}>
           <div className="cart-line-title"><strong>{product?.name ?? "Produto indisponível"}</strong>
             <button type="button" className="icon-button" onClick={() => cart.change(line, null)} aria-label={"Remover " + (product?.name ?? "produto")}><Trash2 size={17} /></button></div>
           {product && <label className="field compact">Variação
@@ -111,11 +117,54 @@ function CartDrawer() {
           {line.notes && <p className="muted">{line.notes}</p>}
           <div className="cart-line-title"><Quantity value={line.quantity} change={(quantity) => cart.change(line, { ...line, quantity })} />
             {variant && <strong>{money(variant.price * line.quantity)}</strong>}</div>
-        </li>)}</ul>
-        <div className="summary-total"><span>Subtotal</span><strong>{money(cart.subtotal)}</strong></div>
-        <p className="muted">Taxa de entrega e total calculados na finalização.</p>
+        </li>)}</ul></fieldset>
+        <div className="summary-total"><span>{tableCheckout ? "Total do pedido" : "Subtotal"}</span><strong>{money(cart.subtotal)}</strong></div>
+        <p className="muted">{tableCheckout ? "Pagamento no local." : "Taxa de entrega e total calculados na finalização."}</p>
         {cart.unavailable ? <p className="error" role="alert">Remova ou substitua os itens indisponíveis.</p>
-          : <Link className="button full" href="/checkout" onClick={() => cart.setOpened(false)}>Finalizar pedido <ArrowRight size={17} /></Link>}
+          : tableCheckout ? <TableOrderSubmit checkout={tableCheckout} onPending={setSendingTableOrder} />
+            : <Link className="button full" href="/checkout" onClick={() => cart.setOpened(false)}>Finalizar pedido <ArrowRight size={17} /></Link>}
       </>}
   </Dialog>;
+}
+
+function TableOrderSubmit({ checkout, onPending }: { checkout: TableCheckout; onPending: (pending: boolean) => void }) {
+  const cart = useCart();
+  const requestKey = useRef("");
+  const sending = useRef(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (sending.current) return;
+    const notes = String(new FormData(event.currentTarget).get("notes") ?? "");
+    requestKey.current ||= crypto.randomUUID();
+    sending.current = true;
+    setPending(true);
+    onPending(true);
+    setError("");
+    try {
+      const order = await post<{ token: string; number: string }>("table-orders", {
+        requestKey: requestKey.current, code: checkout.table.code, lines: cart.lines, notes,
+        quote: { subtotal: cart.subtotal, fee: 0 },
+      });
+      cart.clear();
+      cart.setOpened(false);
+      checkout.onSent(order);
+    } catch (error) {
+      setError(messageOf(error));
+    } finally {
+      sending.current = false;
+      setPending(false);
+      onPending(false);
+    }
+  }
+
+  return <form className="stack" onSubmit={submit}>
+    <label className="field">Observações do pedido <small>opcional</small><textarea name="notes" rows={2} maxLength={500} /></label>
+    {error && <p className="error" role="alert">{error}</p>}
+    <button className="button full" type="submit" disabled={!checkout.accepting || pending}>
+      {pending ? "Enviando…" : "Enviar para a bancada"} <ArrowRight size={17} />
+    </button>
+  </form>;
 }

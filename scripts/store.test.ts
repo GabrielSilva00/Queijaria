@@ -1,10 +1,11 @@
+import { applySchema } from "./schema";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
-import { closeDatabase, migrate } from "../lib/db";
-import { categories, changeStatus, checkout, defaultSettings, products, removeCategory, removeProduct, saveSettings, trackedOrder, writeCategory, writeProduct } from "../lib/store";
-import { checkoutSchema } from "../lib/validation";
+import { closeDatabase } from "../lib/db";
+import { categories, changeStatus, checkout, checkoutAtTable, defaultSettings, products, serviceOrders, removeCategory, removeProduct, saveSettings, trackedOrder, writeCategory, writeProduct } from "../lib/store";
+import { checkoutSchema, tableOrderSchema } from "../lib/validation";
+import { saveTable, serviceTables, tableAccess } from "../lib/tables";
 import { hashPassword, verifyPassword } from "../lib/password";
 
 const productId = randomUUID();
@@ -18,7 +19,7 @@ before(async () => {
   } else {
     process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
   }
-  await migrate(await readFile("db/001_initial.sql", "utf8"));
+  await applySchema();
   await saveSettings({ ...defaultSettings, demo: true, accepting: true, fulfillment: ["pickup", "delivery"], payments: ["pix", "card"], deliveryFee: 900, minimum: 2000 });
   await writeCategory({ name: "Queijos teste " + randomUUID().slice(0, 8) }, categoryId);
   await writeProduct({ name: "Queijo de teste", categoryId, description: "Para o teste", image: "", active: true, available: true,
@@ -73,6 +74,41 @@ test("preserva o histórico do pedido e bloqueia transições inválidas", async
   await changeStatus(order.id, "completed");
   assert.deepEqual((await trackedOrder(token))?.history.map((entry) => entry.status), ["received", "confirmed", "preparing", "out", "completed"]);
   await assert.rejects(changeStatus(order.id, "cancelled"), /mudou/);
+});
+
+test("pedido da mesa usa o código ativo, deduplica envios e percorre a fila de serviço", async () => {
+  const existingNumbers = new Set((await serviceTables()).map((table) => table.number));
+  const number = [701, 702, 703, 704, 705].find((item) => !existingNumbers.has(item));
+  assert.ok(number);
+  await saveTable({ number, active: true, tablet: true });
+  const table = (await serviceTables()).find((item) => item.number === number);
+  assert.ok(table?.tabletCode);
+  assert.equal((await tableAccess(table.code))?.tablet, false);
+  assert.equal((await tableAccess(table.tabletCode))?.tablet, true);
+  const input = tableOrderSchema.parse({ ...payload(), code: table.code });
+  const [first, replay] = await Promise.all([checkoutAtTable(input), checkoutAtTable(input)]);
+  assert.equal(first.number, replay.number);
+  const order = await trackedOrder(first.token);
+  assert.ok(order);
+  assert.equal(order.tableNumber, number);
+  assert.equal(order.fulfillment, "table");
+  assert.equal(order.payment, "onsite");
+  assert.equal(order.total, 5180);
+  assert.equal(order.customer.phone, "");
+  assert.ok((await serviceOrders()).some((item) => item.id === order.id));
+  await changeStatus(order.id, "confirmed");
+  await changeStatus(order.id, "preparing");
+  await assert.rejects(changeStatus(order.id, "out"), /mudou/);
+  await changeStatus(order.id, "ready");
+  await changeStatus(order.id, "completed");
+  assert.ok(!(await serviceOrders()).some((item) => item.id === order.id));
+
+  await saveTable({ id: table.id, number, active: true, tablet: true, rotate: "table" });
+  await assert.rejects(checkoutAtTable({ ...input, requestKey: randomUUID() }), /expirou/);
+  assert.equal((await tableAccess(table.tabletCode))?.number, number);
+  await saveTable({ id: table.id, number, active: false, tablet: true });
+  assert.equal(await tableAccess(table.tabletCode), undefined);
+  assert.equal((await trackedOrder(first.token))?.status, "completed");
 });
 
 test("categorias vinculadas não podem ser excluídas e pedidos preservam itens removidos", async () => {

@@ -2,8 +2,9 @@ import { z } from "zod";
 import { currentAdmin, signIn, signOut, takeRateLimit } from "@/lib/auth";
 import { usesDemoJson } from "@/lib/storage-mode";
 import { assertOrigin, errorResponse, parseBody } from "@/lib/http";
-import { changeStatus, checkout, removeCategory, removeProduct, saveSettings, StoreError, writeCategory, writeProduct } from "@/lib/store";
-import { categorySchema, checkoutSchema, loginSchema, productSchema, settingsSchema, statusSchema } from "@/lib/validation";
+import { saveTable } from "@/lib/tables";
+import { changeStatus, checkout, checkoutAtTable, removeCategory, removeProduct, saveSettings, StoreError, writeCategory, writeProduct } from "@/lib/store";
+import { categorySchema, checkoutSchema, loginSchema, productSchema, settingsSchema, statusSchema, serviceTableSchema, tableOrderSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
 const idBody = z.object({ id: z.uuid() });
@@ -16,6 +17,14 @@ export async function POST(request: Request, context: { params: Promise<{ action
     }
     const { action } = await context.params;
     const route = action.join("/");
+    if (route === "table-orders") {
+      const input = await parseBody(request, tableOrderSchema);
+      const ip = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+      if (!(await takeRateLimit("table-ip:" + ip, 60, 300)) || !(await takeRateLimit("table:" + input.code, 24, 300))) {
+        throw new StoreError("Aguarde alguns minutos para enviar outro pedido.", 429);
+      }
+      return Response.json(await checkoutAtTable(input), { status: 201 });
+    }
     if (route === "orders") {
       const input = await parseBody(request, checkoutSchema);
       if (!(await takeRateLimit("checkout:" + input.customer.phone, 20, 900))) throw new StoreError("Aguarde alguns minutos para enviar outro pedido.", 429);
@@ -55,6 +64,9 @@ export async function POST(request: Request, context: { params: Promise<{ action
       }
       case "admin/categories/delete":
         await removeCategory((await parseBody(request, idBody)).id);
+        break;
+      case "admin/tables":
+        await saveTable(await parseBody(request, serviceTableSchema));
         break;
       case "admin/settings":
         await saveSettings(await parseBody(request, settingsSchema));

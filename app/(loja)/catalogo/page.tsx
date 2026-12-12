@@ -1,5 +1,6 @@
 import { DemoCatalog } from "@/components/demo-shop";
 import { usesDemoJson } from "@/lib/storage-mode";
+import { OrderBar } from "@/components/order-bar";
 import { Catalog } from "@/components/catalog";
 import { categories, getSettings, products } from "@/lib/store";
 
@@ -14,5 +15,6 @@ export default async function CatalogPage() {
       {(demo || data?.[2].demo) && <p className="demo-note">Preços, fotos e disponibilidade de demonstração.</p>}
     </div></div>
     <section className="shell section catalog-section">{data ? <Catalog categories={data[0]} products={data[1]} /> : <DemoCatalog />}</section>
+    <OrderBar />
   </>;
 }

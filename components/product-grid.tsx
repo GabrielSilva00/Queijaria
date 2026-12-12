@@ -8,16 +8,17 @@ import { useCart, Quantity } from "./cart";
 import { Dialog } from "./dialog";
 import { ProductPhoto } from "./product-photo";
 
-export function ProductGrid({ products, featured = false }: { products: Product[]; featured?: boolean }) {
+export function ProductGrid({ products, featured = false, compact = false }: { products: Product[]; featured?: boolean; compact?: boolean }) {
+  const cart = useCart();
   const [selected, setSelected] = useState<Product | null>(null);
   return <>
-    <div className={featured ? "product-grid featured-grid" : "product-grid"}>
+    <div className={featured ? "product-grid featured-grid" : compact ? "menu-list" : "product-grid"}>
       {products.map((product) => {
         const first = product.variants[0];
         const lowest = Math.min(...product.variants.map((variant) => variant.price));
         return <article className="product-card" key={product.id}>
           <button type="button" className="product-image-button" onClick={() => setSelected(product)} aria-label={"Ver " + product.name}>
-            <ProductPhoto src={product.image} name={product.name} />
+            <ProductPhoto src={product.image} name={product.name} sizes={compact ? "136px" : undefined} />
             {!product.available && <span className="photo-tag">Indisponível</span>}
           </button>
           <div className="product-info">
@@ -25,7 +26,11 @@ export function ProductGrid({ products, featured = false }: { products: Product[
             <h3><button type="button" onClick={() => setSelected(product)}>{product.name}</button></h3>
             <p>{product.description}</p>
             <div className="product-price"><strong>{product.variants.length > 1 && <small>A partir de </small>}{money(lowest)}</strong>
-              <button type="button" className="add-product" onClick={() => setSelected(product)} aria-label={"Configurar " + product.name}><Plus size={19} /></button>
+              <button type="button" className="add-product" disabled={!product.available}
+                onClick={() => compact && product.variants.length === 1
+                  ? cart.add({ productId: product.id, variantId: first.id, quantity: 1, notes: "" }, product.name)
+                  : setSelected(product)}
+                aria-label={(compact && product.variants.length === 1 ? "Adicionar " : "Configurar ") + product.name}><Plus size={19} /></button>
             </div>
           </div>
         </article>;

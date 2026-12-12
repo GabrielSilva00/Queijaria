@@ -39,11 +39,11 @@ export function SettingsForm({ settings, local = false }: { settings: Settings; 
       <label className="field">Mensagem quando indisponível<textarea name="message" defaultValue={settings.message} rows={2} maxLength={300} /></label>
       <div className="form-grid">
         <fieldset className="flag-options"><legend>Recebimento</legend>
-          {Object.entries(fulfillmentLabels).map(([key, label]) => <label key={key}><input type="checkbox" name="fulfillment" value={key}
+          {Object.entries(fulfillmentLabels).filter(([key]) => key !== "table").map(([key, label]) => <label key={key}><input type="checkbox" name="fulfillment" value={key}
             defaultChecked={settings.fulfillment.some((value) => value === key)} /> {label}</label>)}
         </fieldset>
         <fieldset className="flag-options"><legend>Pagamento</legend>
-          {Object.entries(paymentLabels).map(([key, label]) => <label key={key}><input type="checkbox" name="payment" value={key}
+          {Object.entries(paymentLabels).filter(([key]) => key !== "onsite").map(([key, label]) => <label key={key}><input type="checkbox" name="payment" value={key}
             defaultChecked={settings.payments.some((value) => value === key)} /> {label}</label>)}
         </fieldset>
         <label className="field">Taxa fixa de entrega (R$)<input name="deliveryFee" inputMode="decimal" required defaultValue={(settings.deliveryFee / 100).toFixed(2)} /></label>

@@ -9,11 +9,12 @@ export function DemoAdmin({ window }: { window: ReturnType<typeof adminWindow> }
   const isDashboard = window.tabId === "inicio";
   const from = isDashboard ? window.recentFrom : window.from;
   const to = isDashboard ? window.today : window.to;
-  const orders = state.orders.filter((order) => {
+  const service = window.tabId === "bancada" || window.tabId === "salao";
+  const orders = service ? state.orders.filter((order) => order.fulfillment === "table").reverse() : state.orders.filter((order) => {
     const date = localDate(new Date(order.createdAt));
     return date >= from && date <= to;
   });
 
   return <AdminContent window={window} settings={state.settings} datedOrders={orders}
-    groups={state.categories} listings={state.products} local />;
+    groups={state.categories} listings={state.products} tables={state.tables} local />;
 }

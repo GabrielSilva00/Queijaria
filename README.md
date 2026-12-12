@@ -74,6 +74,16 @@ Use dados fictícios no checkout de demonstração. O Pix da demonstração cons
 
 As migrações e o seed são executados pelo operador. O build pode ser feito antes de configurar o banco, pois as páginas com dados consultam o PostgreSQL em runtime.
 
+## Pedidos na mesa
+
+1. No painel, abra **Mesas** e cadastre os números usados no salão. Para instalar um tablet, habilite o link dedicado ao cadastrá-lo ou editá-lo.
+2. Em **Configurar mesa**, gere o QR Code, baixe o PNG e imprima-o. Para NFC, grave a mesma URL como registro NDEF do tipo URL. **Gravar NFC** funciona em navegadores e aparelhos com Web NFC. Em outros dispositivos, use **Copiar link NFC** e o aplicativo da etiqueta.
+3. No tablet, abra o link dedicado e adicione `/tablet` à tela inicial. O vínculo fica salvo naquele navegador. Renovar o QR Code/NFC ou o acesso do tablet invalida os links anteriores daquele tipo.
+4. O cliente abre o cardápio identificado pelo número da mesa, seleciona os itens, revisa o total e envia. O pedido não pede telefone, endereço nem pagamento online.
+5. A bancada abre **Bancada** para confirmar, iniciar o preparo e sinalizar que está pronto. A equipe de salão abre **Garçons** para acompanhar a fila e marcar quando servir. As filas compartilhadas atualizam a cada 5 segundos enquanto a tela está visível.
+
+No modo JSON, as mesas e pedidos de teste ficam no mesmo navegador. Para operar com celulares, tablets e telas de equipe diferentes, configure `DATABASE_URL` e execute `npm run db:migrate`. A migração `db/002_tables.sql` mantém os pedidos existentes. Gere os QR Codes no domínio onde o cardápio será usado.
+
 ## Verificações
 
 ```sh
@@ -88,4 +98,10 @@ O teste de navegador usa Chromium. Rode-o contra **uma instância local descart�
 
 ```sh
 E2E_BASE_URL=http://localhost:3000 CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e
+```
+
+Para testar o cadastro de mesas, QR Code, a fila de serviço e o vínculo de tablet, use uma instância descartável com o catálogo de demonstração:
+
+```sh
+E2E_BASE_URL=http://localhost:3000 CHROMIUM_PATH=/usr/bin/chromium npm run test:tables
 ```

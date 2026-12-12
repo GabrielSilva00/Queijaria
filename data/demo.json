@@ -726,5 +726,28 @@
       ]
     }
   ],
-  "tokens": {}
+  "tokens": {},
+  "tables": [
+    {
+      "id": "515ac83b-81e2-44a5-9e01-66e66afbd835",
+      "number": 1,
+      "active": true,
+      "code": "48d2790e-4c3b-4290-a7e9-9bf5696659ff",
+      "tabletCode": "47771273-df0c-460a-82bd-3f54066ba756"
+    },
+    {
+      "id": "c23dc421-aea4-40b6-9241-7453ad7b054a",
+      "number": 2,
+      "active": true,
+      "code": "eeb036ab-998b-480f-aacd-9b83291da168",
+      "tabletCode": null
+    },
+    {
+      "id": "75141ea1-8ea1-454b-b8f7-8f46f51543bd",
+      "number": 3,
+      "active": true,
+      "code": "6639fdd0-e263-46fe-ae8b-da4334238106",
+      "tabletCode": null
+    }
+  ]
 }

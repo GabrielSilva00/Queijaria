@@ -1,5 +1,5 @@
-export const paymentLabels = { pix: "Pix", cash: "Dinheiro", card: "Cartão no recebimento" } as const;
-export const fulfillmentLabels = { pickup: "Retirada na loja", delivery: "Entrega" } as const;
+export const paymentLabels = { pix: "Pix", cash: "Dinheiro", card: "Cartão no recebimento", onsite: "Pagamento no local" } as const;
+export const fulfillmentLabels = { pickup: "Retirada na loja", delivery: "Entrega", table: "Consumo na mesa" } as const;
 export const statusLabels = {
   received: "Recebido", confirmed: "Confirmado", preparing: "Em preparação",
   ready: "Pronto para retirada", out: "Saiu para entrega", completed: "Concluído", cancelled: "Cancelado",
@@ -12,7 +12,7 @@ export type Status = keyof typeof statusLabels;
 export type Settings = {
   name: string; logo: string; phone: string; whatsapp: string; address: string; hours: string;
   maps: string; instagram: string; story: string; demo: boolean; accepting: boolean;
-  message: string; fulfillment: Fulfillment[]; payments: Payment[];
+  message: string; fulfillment: Exclude<Fulfillment, "table">[]; payments: Exclude<Payment, "onsite">[];
   deliveryFee: number; minimum: number; pixInstructions: string;
 };
 export type Category = { id: string; name: string; slug: string };
@@ -28,7 +28,7 @@ export type Address = { postalCode: string; street: string; number: string; dist
 export type Order = {
   id: string; number: string; createdAt: Date | string; status: Status; demo: boolean;
   customer: Customer; fulfillment: Fulfillment; address: Address | null; payment: Payment; items: OrderItem[];
-  notes: string; subtotal: number; fee: number; discount: number; total: number;
+  notes: string; subtotal: number; fee: number; discount: number; total: number; tableNumber?: number | null;
   history: { status: Status; at: string }[];
 };
 
@@ -45,9 +45,21 @@ export const cartKey = (line: CartLine) => JSON.stringify([line.productId, line.
 
 export function nextStatuses(status: Status, fulfillment: Fulfillment): Status[] {
   const next: Partial<Record<Status, Status>> = {
-    received: "confirmed", confirmed: "preparing", preparing: fulfillment === "pickup" ? "ready" : "out",
+    received: "confirmed", confirmed: "preparing", preparing: fulfillment === "delivery" ? "out" : "ready",
     ready: "completed", out: "completed",
   };
   const step = next[status];
   return step ? [step, "cancelled"] : [];
+}
+
+export type ServiceTable = { id: string; number: number; active: boolean; code: string; tabletCode: string | null };
+export type TableAccess = { tableId: string; number: number; code: string; tablet: boolean };
+
+export function resolveTable(tables: ServiceTable[], code: string): TableAccess | undefined {
+  const table = tables.find((item) => item.active && (item.code === code || item.tabletCode === code));
+  if (table) return { tableId: table.id, number: table.number, code, tablet: table.tabletCode === code };
+}
+
+export function statusLabel(status: Status, fulfillment: Fulfillment) {
+  return status === "ready" && fulfillment === "table" ? "Pronto para servir" : statusLabels[status];
 }

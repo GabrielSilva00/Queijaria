@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { OrderItem, Product, Settings } from "./model";
+import type { Fulfillment, OrderItem, Payment, Product, Settings } from "./model";
 import type { checkoutSchema } from "./validation";
 
 export class StoreError extends Error {
@@ -12,10 +12,10 @@ export function categorySlug(name: string) {
   return slug;
 }
 
-export function priceOrder(input: z.infer<typeof checkoutSchema>, settings: Settings, products: Product[]) {
+export function priceOrder(input: Pick<z.infer<typeof checkoutSchema>, "lines" | "quote"> & { fulfillment: Fulfillment; payment: Payment }, settings: Settings, products: Product[]) {
   if (!settings.accepting) throw new StoreError(settings.message || "Os pedidos estão indisponíveis.", 409);
-  if (!settings.fulfillment.includes(input.fulfillment)) throw new StoreError("Forma de recebimento indisponível.");
-  if (!settings.payments.includes(input.payment)) throw new StoreError("Forma de pagamento indisponível.");
+  if (input.fulfillment !== "table" && !settings.fulfillment.includes(input.fulfillment)) throw new StoreError("Forma de recebimento indisponível.");
+  if (input.payment !== "onsite" && !settings.payments.includes(input.payment)) throw new StoreError("Forma de pagamento indisponível.");
 
   const byId = new Map(products.map((product) => [product.id, product]));
   const items: OrderItem[] = input.lines.map((line) => {
@@ -27,7 +27,7 @@ export function priceOrder(input: z.infer<typeof checkoutSchema>, settings: Sett
     return { ...line, name: product.name, variant: variant.label, unitPrice: variant.price };
   });
   const subtotal = items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
-  if (subtotal < settings.minimum) throw new StoreError("O subtotal está abaixo do valor mínimo de pedido.");
+  if (input.fulfillment !== "table" && subtotal < settings.minimum) throw new StoreError("O subtotal está abaixo do valor mínimo de pedido.");
   const fee = input.fulfillment === "delivery" ? settings.deliveryFee : 0;
   if (input.quote && (input.quote.subtotal !== subtotal || input.quote.fee !== fee)) {
     throw new StoreError("O preço dos produtos ou da entrega mudou. Recarregue a página e confira o novo total.", 409);

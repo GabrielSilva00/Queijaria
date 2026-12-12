@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { messageOf, post } from "@/lib/client";
-import { cartKey, fulfillmentLabels, money, paymentLabels, type Address, type Customer, type Fulfillment, type Payment, type Settings } from "@/lib/model";
+import { cartKey, fulfillmentLabels, money, paymentLabels, type Address, type Customer, type Settings } from "@/lib/model";
 import { addressSchema, checkoutSchema, customerSchema } from "@/lib/validation";
 import { useCart } from "./cart";
 
@@ -18,9 +18,9 @@ export function Checkout({ settings }: { settings: Pick<Settings, "demo" | "acce
   const requestKey = useRef("");
   const [step, setStep] = useState(0);
   const [customer, setCustomer] = useState<Customer>({ name: "", phone: "", email: "" });
-  const [fulfillment, setFulfillment] = useState<Fulfillment>(settings.fulfillment[0]);
+  const [fulfillment, setFulfillment] = useState<Settings["fulfillment"][number]>(settings.fulfillment[0]);
   const [address, setAddress] = useState<Address>(emptyAddress);
-  const [payment, setPayment] = useState<Payment>(settings.payments[0]);
+  const [payment, setPayment] = useState<Settings["payments"][number]>(settings.payments[0]);
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);

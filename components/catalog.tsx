@@ -17,7 +17,7 @@ export function Catalog({ products, categories }: { products: Product[]; categor
   });
 
   return <>
-    <div className="catalog-tools">
+    <div className="catalog-tools menu-tools">
       <div className="category-filters" aria-label="Filtrar por categoria">
         <button type="button" aria-pressed={!category} onClick={() => setCategory("")}>Todos</button>
         {categories.map((item) => <button type="button" key={item.id} aria-pressed={item.id === category} onClick={() => setCategory(item.id)}>{item.name}</button>)}
@@ -26,7 +26,7 @@ export function Catalog({ products, categories }: { products: Product[]; categor
         <input type="search" placeholder="Buscar produtos" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
     </div>
     <p className="muted catalog-count" aria-live="polite">{filtered.length} {filtered.length === 1 ? "produto" : "produtos"}</p>
-    {filtered.length ? <ProductGrid products={filtered} /> : <div className="empty"><p>Nenhum produto encontrado.</p>
+    {filtered.length ? <ProductGrid products={filtered} compact /> : <div className="empty"><p>Nenhum produto encontrado.</p>
       <button type="button" className="button outline" onClick={() => { setCategory(""); setQuery(""); }}>Limpar filtros</button></div>}
   </>;
 }

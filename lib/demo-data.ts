@@ -1,5 +1,5 @@
 import fixture from "@/data/demo.json";
-import type { Category, Order, Product, Settings } from "./model";
+import type { Category, Order, Product, ServiceTable, Settings } from "./model";
 
 export type DemoState = {
   settings: Settings;
@@ -7,6 +7,7 @@ export type DemoState = {
   products: Product[];
   orders: Order[];
   tokens: Record<string, string>;
+  tables: ServiceTable[];
 };
 
 export const demoFixture = fixture as DemoState;

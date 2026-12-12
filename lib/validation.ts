@@ -32,15 +32,22 @@ export const addressSchema = z.object({
   street: required(120), number: required(20), district: required(80),
   extra: string(100).optional(), reference: string(140).optional(),
 });
-export const checkoutSchema = z.object({
+const orderInput = z.object({
   requestKey: z.uuid(),
+  lines: z.array(lineSchema).min(1, "Adicione um produto ao carrinho.").max(40),
+  notes: string(500),
+  quote: z.object({ subtotal: z.number().int().nonnegative(), fee: priceSchema }).optional(),
+});
+export const tableOrderSchema = orderInput.extend({ code: z.uuid() });
+export const serviceTableSchema = z.object({
+  id: z.uuid().optional(), number: z.number().int().min(1).max(999), active: z.boolean(),
+  tablet: z.boolean(), rotate: z.enum(["table", "tablet"]).optional(),
+});
+export const checkoutSchema = orderInput.extend({
   customer: customerSchema,
   fulfillment: fulfillmentSchema,
   payment: paymentSchema,
   address: addressSchema.optional(),
-  lines: z.array(lineSchema).min(1, "Adicione um produto ao carrinho.").max(40),
-  notes: string(500),
-  quote: z.object({ subtotal: z.number().int().nonnegative(), fee: priceSchema }).optional(),
 }).refine((value) => value.fulfillment !== "delivery" || value.address, { path: ["address"], message: "Informe o endereço de entrega." });
 export const productSchema = z.object({
   categoryId: z.uuid(), name: required(100), description: required(600), image,
