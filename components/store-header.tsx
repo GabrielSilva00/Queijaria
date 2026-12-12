@@ -28,7 +28,7 @@ export function StoreHeader({ settings, local = false }: { settings: Settings; l
           </Link>
         </nav>
         <div className="header-actions">
-          <Link className="button small header-order" href="/catalogo">Fazer pedido</Link>
+          <Link className="button gold small header-order" href="/catalogo">Fazer pedido</Link>
           <button className="cart-trigger icon-button" type="button" onClick={() => { setMenu(false); cart.setOpened(true); }} aria-label={`Carrinho, ${cart.count} itens`}>
             <ShoppingBag size={21} /><span>{cart.count}</span>
           </button>
