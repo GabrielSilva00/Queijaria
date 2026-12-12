@@ -13,7 +13,6 @@ export function HomeContent({ settings, products }: { settings: Settings; produc
       <div className="shell hero-content">
         <span className="eyebrow"><span className="tiny-line" /> Queijaria DalBello Jersey</span>
         <h1 id="hero-title">Queijos para<br />a sua <em>mesa.</em></h1>
-        <p>Queijos, laticínios, doces e geleias. Conheça a seleção DalBello e escolha o que vai levar para casa.</p>
         <div className="hero-actions">
           <Link className="button gold" href="/catalogo">Explorar catálogo <ArrowRight size={19} /></Link>
           <a className="hero-link" href="#visite">Visite a queijaria <ArrowDown size={16} /></a>

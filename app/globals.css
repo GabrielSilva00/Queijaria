@@ -95,7 +95,6 @@ button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
 .hero .eyebrow { color: #f2cd75; }
 .hero h1 { margin-top: 16px; color: #fff7e7; font-size: clamp(4.1rem, 7vw, 7.3rem); max-width: 750px; line-height: .94; }
 .hero h1 em { color: #f2cd75; font-style: normal; }
-.hero p { max-width: 370px; margin-top: 22px; color: #fff5db; font-size: clamp(1rem, 1.4vw, 1.12rem); }
 .hero-actions { margin-top: 28px; display: flex; align-items: center; flex-wrap: wrap; gap: 20px; }
 .hero-link { display: inline-flex; align-items: center; gap: 6px; font-size: .87rem; text-decoration: underline; text-underline-offset: 5px; }
 .hero-link:hover { color: var(--gold); }
@@ -158,6 +157,9 @@ button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
 .page-heading h1 { margin-block: 6px 12px; }
 .page-heading p { color: var(--muted); }
 .page-heading .demo-note { margin-top: 13px; color: #53401d; }
+.catalog-heading { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 5vw, 68px); }
+.catalog-heading-image { position: relative; aspect-ratio: 2.4; overflow: hidden; border-radius: 4px; background: var(--sand); }
+.catalog-heading-image img { object-fit: cover; object-position: center 53%; }
 .catalog-section, .checkout-section { padding-top: 30px; }
 .catalog-tools, .admin-filters { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .category-filters { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -305,12 +307,12 @@ td .text-link { white-space: nowrap; }
   .hero-shade { background: linear-gradient(0deg, #062e2afa 0%, #082f2ce9 25%, #0b322976 59%, #0b322900 100%); }
   .hero-content { padding-block: 165px 54px; }
   .hero h1 { font-size: clamp(2.85rem, 11vw, 5.4rem); margin-top: 10px; }
-  .hero p { margin-top: 13px; }
   .hero-actions { margin-top: 17px; gap: 13px; }
   .hero-caption { right: 12px; bottom: 10px; }
   .benefits-inner { flex-wrap: wrap; justify-content: start; gap: 8px 16px; padding-block: 12px; min-height: auto; }
   .benefits-inner > * { font-size: .79rem; }
-  .story-grid, .visit, .checkout-grid { grid-template-columns: 1fr; }
+  .story-grid, .visit, .checkout-grid, .catalog-heading { grid-template-columns: 1fr; }
+  .catalog-heading-image { aspect-ratio: 2.2; }
   .story-photo { aspect-ratio: 1.65; }
   .visit-gallery figure + figure { margin-top: 27px; }
   .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 23px 13px; }
