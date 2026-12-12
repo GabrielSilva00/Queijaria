@@ -70,9 +70,8 @@ button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 74px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--green); width: fit-content; }
 .brand img { display: block; object-fit: contain; }
-.brand .brand-art { width: 132px; height: 59px; }
+.brand .brand-art { width: 144px; height: 65px; border-radius: 4px; }
 .brand strong { display: block; font: 530 1.83rem/.95 var(--serif); letter-spacing: -.058em; }
-.brand small { display: block; font-size: .54rem; font-weight: 700; letter-spacing: .22em; margin-top: 6px; }
 .main-nav, .header-actions { display: flex; align-items: center; gap: clamp(18px, 2.4vw, 36px); }
 .main-nav a { color: #31524a; font-size: .9rem; font-weight: 570; white-space: nowrap; padding-block: 8px; }
 .main-nav a:hover, .main-nav a[aria-current="page"] { color: var(--green); text-decoration: underline; text-underline-offset: 5px; }
@@ -141,7 +140,6 @@ button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
 .final-call h2 { font-size: clamp(2rem, 4vw, 3.4rem); }
 .site-footer { background: var(--green-deep); color: #f2f7ef; padding-top: 45px; }
 .site-footer .brand { color: #fffdf0; }
-.site-footer .brand small { color: var(--gold); }
 .site-footer :focus-visible, .hero :focus-visible { outline-color: var(--gold); }
 .footer-grid { display: grid; grid-template-columns: 1.3fr .8fr 1fr; gap: 28px; padding-bottom: 32px; }
 .footer-grid > div { display: grid; align-content: start; gap: 8px; font-size: .9rem; }
@@ -283,9 +281,8 @@ td .text-link { white-space: nowrap; }
 @media (max-width: 900px) {
   .header-inner { min-height: 58px; }
   .brand img { width: 36px; height: 36px; }
-  .brand .brand-art { width: 108px; height: 48px; }
+  .brand .brand-art { width: 112px; height: 51px; }
   .brand strong { font-size: 1.56rem; }
-  .brand small { font-size: .48rem; }
   .menu-toggle { display: inline-grid; }
   .header-order, .main-nav { display: none; }
   .main-nav.open { position: absolute; inset: 100% 0 auto; padding: 10px 18px 16px; display: grid; align-items: stretch; gap: 1px; background: #eef6ee; border-bottom: 1px solid var(--line); }
@@ -370,6 +367,5 @@ td .text-link { white-space: nowrap; }
   .menu-tools .category-filters button { white-space: nowrap; }
   .menu-list .product-card { grid-template-columns: minmax(84px, 108px) minmax(0, 1fr); gap: 12px; }
   .menu-list .product-info h3 { font-size: 1.35rem; }
-  .table-header .brand small { letter-spacing: .12em; }
   .service-queue { grid-template-columns: 1fr; }
 }

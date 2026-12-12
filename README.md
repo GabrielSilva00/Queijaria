@@ -40,7 +40,7 @@ Abra a porta 3000 no ambiente em que o servidor estiver rodando. Use **Painel ad
 | E-mail | `demo@dalbello.example` |
 | Senha | `DalBello!Visita-2026#Cafe` |
 
-O seed cadastra **12 produtos e 8 pedidos** em um banco vazio. Reexecutá-lo depois que a loja foi configurada preserva os dados existentes. Os nomes visíveis no catálogo enviado serviram de referência. Fotos, preços, pesos, sabores, descrições, clientes, endereço de teste e condições de venda são ilustrativos. O WhatsApp e o link do Maps são os fornecidos para a queijaria. O endereço de apresentação, os dias de funcionamento, o logotipo original e a oferta de cafeteria aguardam confirmação.
+O seed cadastra **12 produtos e 8 pedidos** em um banco vazio. Reexecutá-lo depois que a loja foi configurada preserva os dados existentes. Os nomes visíveis no catálogo enviado serviram de referência. Fotos, preços, pesos, sabores, descrições, clientes, endereço de teste e condições de venda são ilustrativos. O WhatsApp e o link do Maps são os fornecidos para a queijaria. O endereço de apresentação, os dias de funcionamento e a oferta de cafeteria aguardam confirmação.
 
 Use dados fictícios no checkout de demonstração. O Pix da demonstração consiste em instruções fictícias. O compartilhamento no WhatsApp abre uma conversa a ser escolhida pelo cliente e não envia mensagem automaticamente.
 
@@ -53,7 +53,7 @@ Use dados fictícios no checkout de demonstração. O Pix da demonstração cons
 | Espaçamento | Base de 4 px. Controles usam intervalos de 8 a 16 px, grupos de conteúdo usam 24 a 32 px e seções usam respiros responsivos. |
 | Ações | Verde sólido para a ação principal, contorno para ações secundárias e amarelo sobre fundos escuros. Controles incluem foco visível, estados de carregamento e erro. |
 | Interface | Ícones Lucide complementam as ações. Modais nativos mantêm o foco no diálogo e fecham com Escape. Tabelas do painel rolam horizontalmente em telas estreitas. |
-| Fotografia | Luz quente, enquadramentos de textura e materiais como cerâmica, madeira e linho. Imagens demonstrativas em `public/images`. O símbolo provisório está em `public/mark.svg` e pode ser substituído nas configurações. |
+| Fotografia | Luz quente, enquadramentos de textura e materiais como cerâmica, madeira e linho. Imagens demonstrativas em `public/images`. A logo oficial enviada está em `public/images/dalbello-logo.jpeg` e pode ser substituída pelo campo de logotipo nas configurações. |
 
 ## Operação e arquitetura
 
