@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import "@fontsource/baskervville/400.css";
-import "@fontsource-variable/instrument-sans";
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/dm-sans";
 import { usesDemoJson } from "@/lib/storage-mode";
 import "./globals.css";
 

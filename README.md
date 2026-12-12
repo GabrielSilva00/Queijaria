@@ -48,8 +48,8 @@ Use dados fictícios no checkout de demonstração. O Pix da demonstração cons
 
 | Elemento | Padrão |
 | --- | --- |
-| Cores | Verde DalBello `#004943`, creme `#F8F4EA`, manteiga `#EFC65B`, texto `#182826` e linhas `#DED8C8`. |
-| Tipografia | Baskervville para títulos e Instrument Sans para texto, controles e tabelas. Fontes hospedadas com a aplicação. |
+| Cores | Verde DalBello `#034B48`, verde suave `#E7F0E8`, fundo claro `#F5F8F3`, dourado `#F4CA5D` e texto `#182E29`. |
+| Tipografia | Fraunces para títulos e DM Sans para texto, controles e tabelas. Fontes hospedadas com a aplicação. |
 | Espaçamento | Base de 4 px. Controles usam intervalos de 8 a 16 px, grupos de conteúdo usam 24 a 32 px e seções usam respiros responsivos. |
 | Ações | Verde sólido para a ação principal, contorno para ações secundárias e amarelo sobre fundos escuros. Controles incluem foco visível, estados de carregamento e erro. |
 | Interface | Ícones Lucide complementam as ações. Modais nativos mantêm o foco no diálogo e fecham com Escape. Tabelas do painel rolam horizontalmente em telas estreitas. |
