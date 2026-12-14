@@ -18,9 +18,11 @@ export function HomeContent({ settings, products }: { settings: Settings; produc
         {logo ? <HeroBrand source={logo} name={settings.name} /> : <h1 id="hero-title">{settings.name}</h1>}
         <div className="hero-actions">
           <Link className="button gold" href="/catalogo">Explorar catálogo <ArrowRight size={19} /></Link>
-          <a className="hero-link" href="#espaco">Conheça o espaço <ArrowDown size={16} /></a>
         </div>
       </div>
+      <a className="hero-scroll" href={featured.length ? "#destaques" : "#a-queijaria"}>
+        Deslize <ArrowDown size={17} aria-hidden="true" />
+      </a>
       {settings.demo && <span className="hero-caption">Fotografia ilustrativa</span>}
     </section>
 
