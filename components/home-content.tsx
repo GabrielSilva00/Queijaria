@@ -1,21 +1,24 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight, Clock3, MapPin, MessageCircle, Milk, PackageCheck } from "lucide-react";
+import { brandArtwork } from "@/components/brand";
+import { HeroBrand } from "@/components/hero-brand";
+import { ShopSpace } from "@/components/shop-space";
 import { ProductGrid } from "@/components/product-grid";
 import { whatsappLink, type Product, type Settings } from "@/lib/model";
 
 export function HomeContent({ settings, products }: { settings: Settings; products: Product[] }) {
+  const logo = brandArtwork(settings.logo, settings.name);
   const featured = products.filter((product) => product.active && product.featured).slice(0, 3);
   return <>
     <section className="hero" aria-labelledby="hero-title">
       <Image src="/images/mesa.webp" alt="" fill preload sizes="100vw" className="hero-photo" />
       <div className="hero-shade" />
       <div className="shell hero-content">
-        <span className="eyebrow"><span className="tiny-line" /> Queijaria DalBello Jersey</span>
-        <h1 id="hero-title">Queijos para<br />a sua <em>mesa.</em></h1>
+        {logo ? <HeroBrand source={logo} name={settings.name} /> : <h1 id="hero-title">{settings.name}</h1>}
         <div className="hero-actions">
           <Link className="button gold" href="/catalogo">Explorar catálogo <ArrowRight size={19} /></Link>
-          <a className="hero-link" href="#visite">Visite a queijaria <ArrowDown size={16} /></a>
+          <a className="hero-link" href="#espaco">Conheça o espaço <ArrowDown size={16} /></a>
         </div>
       </div>
       {settings.demo && <span className="hero-caption">Fotografia ilustrativa</span>}
@@ -46,6 +49,8 @@ export function HomeContent({ settings, products }: { settings: Settings; produc
         </div>
       </div>
     </section>
+
+    <ShopSpace />
 
     <section className="shell section visit" id="visite">
       <div><span className="eyebrow"><span className="tiny-line" /> Visite a loja</span><h2>Encontre a DalBello</h2>

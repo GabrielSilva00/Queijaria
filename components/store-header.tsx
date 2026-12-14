@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import type { Settings } from "@/lib/model";
-import { Brand } from "./brand";
+import { Brand, brandArtwork } from "./brand";
 import { useCart } from "./cart";
 
 const links = [["Início", "/"], ["Catálogo", "/catalogo"], ["A Queijaria", "/#a-queijaria"], ["Visite a loja", "/#visite"]];
@@ -16,7 +16,7 @@ export function StoreHeader({ settings, local = false }: { settings: Settings; l
   const [menu, setMenu] = useState(false);
   return <>
     {settings.demo && <div className="demo-strip"><span /> Ambiente de demonstração{local && " · Dados salvos neste navegador"}</div>}
-    <header className="site-header">
+    <header className="site-header" data-home-brand={pathname === "/" && brandArtwork(settings.logo, settings.name) ? "" : undefined}>
       <div className="shell header-inner">
         <Brand logo={settings.logo} name={settings.name} />
         <nav id="site-navigation" className={menu ? "main-nav open" : "main-nav"} aria-label="Navegação principal">
