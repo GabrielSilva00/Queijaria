@@ -28,7 +28,7 @@ export type Address = { postalCode: string; street: string; number: string; dist
 export type Order = {
   id: string; number: string; createdAt: Date | string; status: Status; demo: boolean;
   customer: Customer; fulfillment: Fulfillment; address: Address | null; payment: Payment; items: OrderItem[];
-  notes: string; subtotal: number; fee: number; discount: number; total: number; tableNumber?: number | null;
+  notes: string; subtotal: number; fee: number; discount: number; total: number; tableNumber?: number | null; tableVisitId?: string | null;
   history: { status: Status; at: string }[];
 };
 
@@ -52,7 +52,8 @@ export function nextStatuses(status: Status, fulfillment: Fulfillment): Status[]
   return step ? [step, "cancelled"] : [];
 }
 
-export type ServiceTable = { id: string; number: number; active: boolean; code: string; tabletCode: string | null };
+export type ServiceTable = { id: string; number: number; active: boolean; code: string; tabletCode: string | null; visitId?: string | null };
+export type TableOverview = ServiceTable & { guestNames: string[]; pendingOrders: number };
 export type TableAccess = { tableId: string; number: number; code: string; tablet: boolean };
 
 export function resolveTable(tables: ServiceTable[], code: string): TableAccess | undefined {

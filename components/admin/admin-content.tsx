@@ -5,10 +5,11 @@ import { CategoriesEditor, Inventory } from "@/components/admin/inventory";
 import { Logout } from "@/components/admin/login";
 import { OrdersTable } from "@/components/admin/orders";
 import { Dashboard, DateFilter, Reports } from "@/components/admin/reports";
+import { StartWaiterOrder, WaiterOrder } from "./waiter-order";
 import { TableEditor } from "./table-editor";
 import { TableQueue } from "./table-queue";
 import { SettingsForm } from "@/components/admin/settings";
-import { localDate, type Category, type Order, type Product, type ServiceTable, type Settings } from "@/lib/model";
+import { localDate, type Category, type Order, type Product, type TableOverview, type Settings } from "@/lib/model";
 
 
 const tabs = [
@@ -25,21 +26,23 @@ function validDate(value: string | undefined) {
   return Number.isFinite(date.getTime()) && date.toISOString().startsWith(value) && value >= "2000-01-01" ? value : undefined;
 }
 
-export type AdminParams = { tab?: string; from?: string; to?: string };
+export type AdminParams = { tab?: string; from?: string; to?: string; mesa?: string };
 
 export function adminWindow(params: AdminParams) {
   const now = new Date();
   const today = localDate(now);
   const recentFrom = localDate(new Date(now.valueOf() - 29 * 86_400_000));
   const tabId = tabs.find((item) => item.id === params.tab)?.id ?? tabs[0].id;
-  return { tabId, today, recentFrom, to: validDate(params.to) ?? today, from: validDate(params.from) ?? recentFrom };
+  const tableId = typeof params.mesa === "string" && /^[0-9a-f-]{36}$/i.test(params.mesa) ? params.mesa : undefined;
+  return { tabId, today, recentFrom, tableId, to: validDate(params.to) ?? today, from: validDate(params.from) ?? recentFrom };
 }
 
 export function AdminContent({ window, settings, datedOrders, groups, listings, tables = [], demo = false, local = false }: {
   window: ReturnType<typeof adminWindow>; settings: Settings; datedOrders: Order[];
-  groups: Category[]; listings: Product[]; tables?: ServiceTable[]; demo?: boolean; local?: boolean;
+  groups: Category[]; listings: Product[]; tables?: TableOverview[]; demo?: boolean; local?: boolean;
 }) {
-  const { tabId, today, from, to } = window;
+  const { tabId, today, from, to, tableId } = window;
+  const orderingTable = tabId === "salao" ? tables.find((table) => table.id === tableId && table.active) : undefined;
   const tab = tabs.find((item) => item.id === tabId) ?? tabs[0];
   return <>
     <header className="admin-top"><div className="wide-shell"><Brand logo={settings.logo} name={settings.name} />
@@ -59,7 +62,12 @@ export function AdminContent({ window, settings, datedOrders, groups, listings, 
         {tab.id === "pedidos" && <OrdersTable orders={datedOrders} />}
         {tab.id === "relatorios" && <Reports orders={datedOrders} />}
         {tab.id === "mesas" && <TableEditor tables={tables} local={local} />}
-        {(tab.id === "bancada" || tab.id === "salao") && <TableQueue orders={datedOrders} room={tab.id === "salao"} local={local} />}
+        {orderingTable && <WaiterOrder key={orderingTable.id} table={orderingTable} categories={groups} products={listings} settings={settings} local={local} />}
+        {tab.id === "salao" && !orderingTable && <>
+          {tableId && <p className="error" role="alert">Esta mesa está indisponível. Selecione outra mesa.</p>}
+          <StartWaiterOrder tables={tables} />
+        </>}
+        {(tab.id === "bancada" || tab.id === "salao") && !orderingTable && <TableQueue orders={datedOrders} room={tab.id === "salao"} local={local} />}
         {tab.id === "produtos" && <Inventory products={listings} categories={groups} />}
         {tab.id === "categorias" && <CategoriesEditor categories={groups} products={listings} />}
         {tab.id === "configuracoes" && <SettingsForm settings={settings} local={local} />}

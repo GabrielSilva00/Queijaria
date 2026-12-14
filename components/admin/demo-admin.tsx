@@ -1,6 +1,7 @@
 "use client";
 
 import { useDemoState } from "@/lib/demo-storage";
+import { tableOverview } from "@/lib/table-visits";
 import { localDate } from "@/lib/model";
 import { AdminContent, type adminWindow } from "./admin-content";
 
@@ -15,6 +16,8 @@ export function DemoAdmin({ window }: { window: ReturnType<typeof adminWindow> }
     return date >= from && date <= to;
   });
 
+  const tables = window.tabId === "mesas" || window.tabId === "salao"
+    ? state.tables.map((table) => tableOverview(table, state.orders)) : [];
   return <AdminContent window={window} settings={state.settings} datedOrders={orders}
-    groups={state.categories} listings={state.products} tables={state.tables} local />;
+    groups={state.categories} listings={state.products} tables={tables} local />;
 }

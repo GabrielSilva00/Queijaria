@@ -45,6 +45,9 @@ try {
   await customer.getByRole("button", { name: "Adicionar Queijo Nozinho" }).click();
   await customer.getByRole("button", { name: /Revisar pedido/ }).click();
   const cart = customer.getByRole("dialog", { name: "Revisar pedido · Mesa 41" });
+  const nameInput = cart.getByLabel("Seu nome");
+  assert.equal(await nameInput.getAttribute("required"), "");
+  await nameInput.fill("Ana Souza");
   await cart.getByLabel("Observações do pedido").fill("Servir em dois pratos");
   await cart.getByRole("button", { name: "Enviar para a bancada" }).click();
   await customer.getByRole("heading", { name: /Pedido #\d+ enviado/ }).waitFor();
@@ -53,6 +56,7 @@ try {
 
   await admin.goto(base + "/admin?tab=bancada");
   const card = admin.getByRole("article").filter({ has: admin.getByRole("heading", { name: "Mesa 41", exact: true }) });
+  await card.getByText("Ana Souza", { exact: true }).waitFor();
   await card.getByText("Servir em dois pratos").waitFor();
   await card.getByRole("button", { name: "Confirmado", exact: true }).click();
   await card.getByRole("button", { name: "Em preparação", exact: true }).click();
@@ -65,13 +69,78 @@ try {
   if (!json) await customer.getByRole("button", { name: "Atualizar status" }).click();
   await customer.getByText("Concluído", { exact: true }).first().waitFor();
 
+  async function configureTable() {
+    await admin.getByRole("link", { name: "Mesas", exact: true }).click();
+    await admin.getByRole("button", { name: "Configurar mesa 41" }).click();
+    return admin.getByRole("dialog", { name: "Mesa 41" }).getByRole("region", { name: "Ocupação da mesa" });
+  }
+
+  const visit = await configureTable();
+  await visit.getByText("Ocupada", { exact: true }).waitFor();
+  await visit.getByText("Ana Souza", { exact: true }).waitFor();
+  await admin.getByRole("dialog", { name: "Mesa 41" }).getByRole("button", { name: "Fechar" }).click();
+  await admin.getByRole("link", { name: "Garçons", exact: true }).click();
+  await admin.getByRole("button", { name: "Iniciar pedido", exact: true }).click();
+  const starter = admin.getByRole("dialog", { name: "Iniciar pedido" });
+  await starter.getByRole("combobox").selectOption({ label: "Mesa 41 · Ocupada" });
+  await starter.getByRole("button", { name: "Continuar" }).click();
+  await admin.getByRole("heading", { name: "Pedido da mesa 41" }).waitFor();
+
+  const guestOptions = admin.getByRole("combobox", { name: /Cliente da mesa/ });
+  await guestOptions.selectOption({ label: "Ana Souza" });
+  await admin.getByRole("searchbox").fill("nozinho");
+  await admin.getByRole("button", { name: "Adicionar Queijo Nozinho" }).click();
+  await admin.getByRole("button", { name: /Revisar pedido/ }).click();
+  const waiterCart = admin.getByRole("dialog", { name: "Revisar pedido · Mesa 41" });
+  await waiterCart.getByText("Ana Souza", { exact: true }).waitFor();
+  await waiterCart.getByRole("button", { name: "Enviar para a bancada" }).click();
+  await admin.getByText(/Pedido #\d+ enviado para a bancada/).waitFor();
+
+  await admin.getByRole("button", { name: "Fazer outro pedido" }).click();
+  assert.equal(await admin.getByRole("button", { name: /Revisar pedido/ }).count(), 0);
+  await guestOptions.selectOption({ label: "Adicionar nome" });
+  await admin.getByLabel("Nome do cliente").fill("João");
+  await admin.getByRole("searchbox").fill("nozinho");
+  await admin.getByRole("button", { name: "Adicionar Queijo Nozinho" }).click();
+  await admin.getByRole("button", { name: /Revisar pedido/ }).click();
+  await waiterCart.getByRole("button", { name: "Enviar para a bancada" }).click();
+  await admin.getByText(/Pedido #\d+ enviado para a bancada/).waitFor();
+  await admin.getByRole("link", { name: "Voltar à fila" }).click();
+
+  const occupied = await configureTable();
+  await occupied.getByText("Ana Souza", { exact: true }).waitFor();
+  await occupied.getByText("João", { exact: true }).waitFor();
+  assert.equal(await occupied.getByRole("button", { name: "Encerrar atendimento" }).isDisabled(), true);
+  await admin.getByRole("dialog", { name: "Mesa 41" }).getByRole("button", { name: "Fechar" }).click();
+
+  await admin.getByRole("link", { name: "Bancada", exact: true }).click();
+  for (const name of ["Ana Souza", "João"]) {
+    const person = card.filter({ hasText: name });
+    await person.getByRole("button", { name: "Confirmado", exact: true }).click();
+    await person.getByRole("button", { name: "Em preparação", exact: true }).click();
+    await person.getByRole("button", { name: "Pronto para servir", exact: true }).click();
+    await person.waitFor({ state: "hidden" });
+  }
+  await admin.getByRole("link", { name: "Garçons", exact: true }).click();
+  for (const name of ["Ana Souza", "João"]) {
+    const person = card.filter({ hasText: name });
+    await person.getByRole("button", { name: "Marcar como servido" }).click();
+    await person.waitFor({ state: "hidden" });
+  }
+
+  const readyToClose = await configureTable();
+  await readyToClose.getByRole("button", { name: "Encerrar atendimento" }).click();
+  await readyToClose.getByText("Livre", { exact: true }).waitFor();
+  assert.equal(await readyToClose.getByText("Ana Souza", { exact: true }).count(), 0);
+  assert.equal(await readyToClose.getByText("João", { exact: true }).count(), 0);
+
   const tablet = await guest.newPage();
   await tablet.goto(base + tabletPath);
   await tablet.getByText("Mesa 41", { exact: true }).waitFor();
   await tablet.goto(base + "/tablet");
   await tablet.waitForURL(base + tabletPath);
   await tablet.getByRole("heading", { name: "Cardápio da mesa" }).waitFor();
-  console.log(json ? "Fluxo de mesa aprovado em JSON local." : "Fluxo de mesa aprovado entre clientes e equipe em contextos separados.");
+  console.log(json ? "Fluxo de nomes, serviço e liberação da mesa aprovado em JSON local." : "Fluxo de nomes, serviço e liberação aprovado entre clientes e equipe em contextos separados.");
 } finally {
   await browser.close();
 }

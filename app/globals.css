@@ -365,6 +365,8 @@ td .text-link { white-space: nowrap; }
 .table-menu h1 { font-size: clamp(2.3rem, 6.5vw, 4rem); }
 .table-confirmation { margin-block: 16px; }
 .table-confirmation > svg { color: var(--green); }
+.table-attendance { margin-bottom: 16px; }
+.table-attendance h2 { font-size: 1.5rem; }
 .table-links { margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--line); }
 .table-qr { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .table-qr img { border: 1px solid var(--line); }

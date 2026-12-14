@@ -38,7 +38,12 @@ const orderInput = z.object({
   notes: string(500),
   quote: z.object({ subtotal: z.number().int().nonnegative(), fee: priceSchema }).optional(),
 });
-export const tableOrderSchema = orderInput.extend({ code: z.uuid() });
+export const tableGuestNameSchema = required(100).min(2, "Informe o nome do cliente.").transform((name) => name.replace(/\s+/g, " "));
+export const tableOrderSchema = orderInput.extend({ code: z.uuid(), guestName: tableGuestNameSchema });
+export const waiterOrderSchema = orderInput.extend({
+  tableId: z.uuid(), visitId: z.uuid().nullable(), guestName: tableGuestNameSchema, guestMode: z.enum(["existing", "new"]),
+});
+export const closeVisitSchema = z.object({ id: z.uuid(), visitId: z.uuid() });
 export const serviceTableSchema = z.object({
   id: z.uuid().optional(), number: z.number().int().min(1).max(999), active: z.boolean(),
   tablet: z.boolean(), rotate: z.enum(["table", "tablet"]).optional(),

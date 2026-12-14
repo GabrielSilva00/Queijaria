@@ -79,10 +79,12 @@ As migrações e o seed são executados pelo operador. O build pode ser feito an
 1. No painel, abra **Mesas** e cadastre os números usados no salão. Para instalar um tablet, habilite o link dedicado ao cadastrá-lo ou editá-lo.
 2. Em **Configurar mesa**, gere o QR Code, baixe o PNG e imprima-o. Para NFC, grave a mesma URL como registro NDEF do tipo URL. **Gravar NFC** funciona em navegadores e aparelhos com Web NFC. Em outros dispositivos, use **Copiar link NFC** e o aplicativo da etiqueta.
 3. No tablet, abra o link dedicado e adicione `/tablet` à tela inicial. O vínculo fica salvo naquele navegador. Renovar o QR Code/NFC ou o acesso do tablet invalida os links anteriores daquele tipo.
-4. O cliente abre o cardápio identificado pelo número da mesa, seleciona os itens, revisa o total e envia. O pedido não pede telefone, endereço nem pagamento online.
+4. O cliente abre o cardápio identificado pelo número da mesa, seleciona os itens, informa o nome na revisão e envia. O pagamento é feito no local.
 5. A bancada abre **Bancada** para confirmar, iniciar o preparo e sinalizar que está pronto. A equipe de salão abre **Garçons** para acompanhar a fila e marcar quando servir. As filas compartilhadas atualizam a cada 5 segundos enquanto a tela está visível.
+6. Em **Garçons → Iniciar pedido**, selecione a mesa, escolha um dos nomes do atendimento atual ou informe o nome de um novo cliente. Adicione os itens e envie para a bancada.
+7. Em **Mesas → Configurar mesa**, veja se a mesa está ocupada e os nomes registrados. O primeiro pedido abre o atendimento. Depois de servir ou cancelar todos os pedidos, use **Encerrar atendimento** para liberar a mesa. Os pedidos continuam no histórico.
 
-No modo JSON, as mesas e pedidos de teste ficam no mesmo navegador. Para operar com celulares, tablets e telas de equipe diferentes, configure `DATABASE_URL` e execute `npm run db:migrate`. A migração `db/002_tables.sql` mantém os pedidos existentes. Gere os QR Codes no domínio onde o cardápio será usado.
+No modo JSON, as mesas e pedidos de teste ficam no mesmo navegador. Para operar com celulares, tablets e telas de equipe diferentes, configure `DATABASE_URL` e execute `npm run db:migrate`. As migrações de mesas e atendimentos preservam o histórico de pedidos. Gere os QR Codes no domínio onde o cardápio será usado.
 
 ## Verificações
 

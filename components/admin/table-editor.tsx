@@ -4,9 +4,11 @@ import { ExternalLink, QrCode } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Dialog } from "../dialog";
 import { useMutation } from "./mutation";
-import { type ServiceTable } from "@/lib/model";
+import { usePanelRefresh } from "./panel-refresh";
+import { type ServiceTable, type TableOverview } from "@/lib/model";
 
-export function TableEditor({ tables, local }: { tables: ServiceTable[]; local: boolean }) {
+export function TableEditor({ tables, local }: { tables: TableOverview[]; local: boolean }) {
+  usePanelRefresh(local);
   const [selectedId, setSelectedId] = useState("");
   const selected = tables.find((table) => table.id === selectedId);
   return <div className="stack">
@@ -14,18 +16,43 @@ export function TableEditor({ tables, local }: { tables: ServiceTable[]; local: 
     <div className="section-heading"><p>{tables.length} {tables.length === 1 ? "mesa cadastrada" : "mesas cadastradas"}</p>
       <button className="button" type="button" onClick={() => setSelectedId("new")}>Cadastrar mesa</button></div>
     {tables.length > 0 && <div className="table-wrap"><table>
-      <thead><tr><th>Mesa</th><th>Situação</th><th>Tablet</th><th>Acesso</th></tr></thead>
+      <thead><tr><th>Mesa</th><th>Situação</th><th>Ocupação</th><th>Tablet</th><th>Acesso</th></tr></thead>
       <tbody>{tables.map((table) => <tr key={table.id}>
         <td><strong>Mesa {table.number}</strong></td><td>{table.active ? "Ativa" : "Desativada"}</td>
+        <td>{table.visitId ? "Ocupada" : "Livre"}</td>
         <td>{table.tabletCode ? "Link criado" : "Sem link"}</td>
         <td><button className="text-link" type="button" onClick={() => setSelectedId(table.id)}><QrCode size={16} /> Configurar mesa {table.number}</button></td>
       </tr>)}</tbody>
     </table></div>}
     <Dialog title={selected ? "Mesa " + selected.number : "Cadastrar mesa"} open={Boolean(selected || selectedId === "new")} onClose={() => setSelectedId("")}>
+      {selected && <TableVisitDetails key={selected.id} table={selected} />}
       {selectedId && <TableForm key={selectedId} table={selected} onCreated={() => setSelectedId("")} />}
       {selected && <TableLinks table={selected} />}
     </Dialog>
   </div>;
+}
+
+function TableVisitDetails({ table }: { table: TableOverview }) {
+  const { run, error, success, pending } = useMutation();
+  const visitId = table.visitId;
+  return <section className="panel stack table-attendance" aria-label="Ocupação da mesa">
+    <div className="section-heading">
+      <h2>Atendimento atual</h2>
+      <span className={visitId ? "status status-confirmed" : "status status-completed"}>{visitId ? "Ocupada" : "Livre"}</span>
+    </div>
+    {visitId && <>
+      {table.guestNames.length
+        ? <ul className="compact-list" aria-label="Clientes que já pediram">{table.guestNames.map((name) => <li key={name}>{name}</li>)}</ul>
+        : <p className="muted">Nenhum nome registrado neste atendimento.</p>}
+      {table.pendingOrders > 0 && <p className="muted">Conclua ou cancele os pedidos pendentes para liberar a mesa.</p>}
+      <button className="button outline" type="button" disabled={pending || table.pendingOrders > 0}
+        onClick={() => run("admin/tables/close-visit", { id: table.id, visitId }, "Mesa liberada.")}>
+        {pending ? "Liberando…" : "Encerrar atendimento"}
+      </button>
+    </>}
+    {error && <p className="error" role="alert">{error}</p>}
+    {success && <p className="success" role="status">{success}</p>}
+  </section>;
 }
 
 function TableForm({ table, onCreated }: { table?: ServiceTable; onCreated: () => void }) {

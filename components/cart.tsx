@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { cartKey, money, type CartLine, type Product, type TableAccess } from "@/lib/model";
-import { lineSchema } from "@/lib/validation";
+import { cartKey, money, type CartLine, type Product } from "@/lib/model";
+import { lineSchema, tableGuestNameSchema } from "@/lib/validation";
 import { Dialog } from "./dialog";
 import { messageOf, post } from "@/lib/client";
 
@@ -76,7 +76,14 @@ export function useCart() {
   return value;
 }
 
-type TableCheckout = { table: TableAccess; accepting: boolean; onSent: (order: { token: string; number: string }) => void };
+type TableCheckout = {
+  number: number;
+  accepting: boolean;
+  onSent: (order: { token: string; number: string }) => void;
+} & (
+  { code: string } |
+  { staff: { tableId: string; visitId: string | null; guestName: string; guestMode: "existing" | "new" } }
+);
 
 export function CartProvider({ products, children, storageKey = "dalbello-cart-v1", tableCheckout }: {
   products: Product[]; children: ReactNode; storageKey?: string; tableCheckout?: TableCheckout;
@@ -100,7 +107,7 @@ export function Quantity({ value, change, label = "Quantidade" }: { value: numbe
 function CartDrawer({ tableCheckout }: { tableCheckout?: TableCheckout }) {
   const cart = useCart();
   const [sendingTableOrder, setSendingTableOrder] = useState(false);
-  return <Dialog title={tableCheckout ? "Revisar pedido · Mesa " + tableCheckout.table.number : "Seu carrinho"} open={cart.opened} onClose={() => { if (!sendingTableOrder) cart.setOpened(false); }} dismissible={!sendingTableOrder} className="cart-drawer">
+  return <Dialog title={tableCheckout ? "Revisar pedido · Mesa " + tableCheckout.number : "Seu carrinho"} open={cart.opened} onClose={() => { if (!sendingTableOrder) cart.setOpened(false); }} dismissible={!sendingTableOrder} className="cart-drawer">
     {!cart.count ? <div className="empty"><ShoppingBag size={28} /><p>Seu carrinho está vazio.</p>
       {tableCheckout
         ? <button className="button" type="button" onClick={() => cart.setOpened(false)}>Voltar ao cardápio</button>
@@ -133,20 +140,27 @@ function TableOrderSubmit({ checkout, onPending }: { checkout: TableCheckout; on
   const sending = useRef(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const staff = "staff" in checkout ? checkout.staff : undefined;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (sending.current) return;
-    const notes = String(new FormData(event.currentTarget).get("notes") ?? "");
+    const form = new FormData(event.currentTarget);
+    const notes = String(form.get("notes") ?? "");
+    const guest = tableGuestNameSchema.safeParse(staff?.guestName ?? form.get("guestName"));
+    if (!guest.success) {
+      setError("Informe o nome do cliente.");
+      return;
+    }
     requestKey.current ||= crypto.randomUUID();
     sending.current = true;
     setPending(true);
     onPending(true);
     setError("");
     try {
-      const order = await post<{ token: string; number: string }>("table-orders", {
-        requestKey: requestKey.current, code: checkout.table.code, lines: cart.lines, notes,
-        quote: { subtotal: cart.subtotal, fee: 0 },
+      const order = await post<{ token: string; number: string }>(staff ? "admin/table-orders" : "table-orders", {
+        ...("code" in checkout ? { code: checkout.code } : checkout.staff), guestName: guest.data,
+        requestKey: requestKey.current, lines: cart.lines, notes, quote: { subtotal: cart.subtotal, fee: 0 },
       });
       cart.clear();
       cart.setOpened(false);
@@ -161,9 +175,14 @@ function TableOrderSubmit({ checkout, onPending }: { checkout: TableCheckout; on
   }
 
   return <form className="stack" onSubmit={submit}>
-    <label className="field">Observações do pedido <small>opcional</small><textarea name="notes" rows={2} maxLength={500} /></label>
+    {staff
+      ? <p>Cliente: <strong>{staff.guestName.trim() || "Selecione ou informe o nome no cardápio."}</strong></p>
+      : <label className="field">Seu nome
+        <input name="guestName" autoComplete="given-name" required minLength={2} maxLength={100} disabled={pending} />
+      </label>}
+    <label className="field">Observações do pedido <small>opcional</small><textarea name="notes" rows={2} maxLength={500} disabled={pending} /></label>
     {error && <p className="error" role="alert">{error}</p>}
-    <button className="button full" type="submit" disabled={!checkout.accepting || pending}>
+    <button className="button full" type="submit" disabled={!checkout.accepting || pending || (staff && !tableGuestNameSchema.safeParse(staff.guestName).success)}>
       {pending ? "Enviando…" : "Enviar para a bancada"} <ArrowRight size={17} />
     </button>
   </form>;

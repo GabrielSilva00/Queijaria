@@ -4,8 +4,8 @@ import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import { closeDatabase } from "../lib/db";
 import { categories, changeStatus, checkout, checkoutAtTable, defaultSettings, products, serviceOrders, removeCategory, removeProduct, saveSettings, trackedOrder, writeCategory, writeProduct } from "../lib/store";
-import { checkoutSchema, tableOrderSchema } from "../lib/validation";
-import { saveTable, serviceTables, tableAccess } from "../lib/tables";
+import { checkoutSchema, tableOrderSchema, waiterOrderSchema } from "../lib/validation";
+import { closeTableVisit, saveTable, serviceTables, serviceTableOverviews, tableAccess } from "../lib/tables";
 import { hashPassword, verifyPassword } from "../lib/password";
 
 const productId = randomUUID();
@@ -85,7 +85,8 @@ test("pedido da mesa usa o código ativo, deduplica envios e percorre a fila de 
   assert.ok(table?.tabletCode);
   assert.equal((await tableAccess(table.code))?.tablet, false);
   assert.equal((await tableAccess(table.tabletCode))?.tablet, true);
-  const input = tableOrderSchema.parse({ ...payload(), code: table.code });
+  assert.equal(tableOrderSchema.safeParse({ ...payload(), code: table.code }).success, false);
+  const input = tableOrderSchema.parse({ ...payload(), code: table.code, guestName: "Ana Souza" });
   const [first, replay] = await Promise.all([checkoutAtTable(input), checkoutAtTable(input)]);
   assert.equal(first.number, replay.number);
   const order = await trackedOrder(first.token);
@@ -94,7 +95,12 @@ test("pedido da mesa usa o código ativo, deduplica envios e percorre a fila de 
   assert.equal(order.fulfillment, "table");
   assert.equal(order.payment, "onsite");
   assert.equal(order.total, 5180);
-  assert.equal(order.customer.phone, "");
+  assert.deepEqual(order.customer, { name: "Ana Souza", phone: "" });
+  const visit = (await serviceTableOverviews()).find((item) => item.id === table.id);
+  assert.ok(visit?.visitId);
+  const visitId = visit.visitId;
+  assert.deepEqual(visit.guestNames, ["Ana Souza"]);
+  await assert.rejects(closeTableVisit(table.id, visitId), /pedidos pendentes/);
   assert.ok((await serviceOrders()).some((item) => item.id === order.id));
   await changeStatus(order.id, "confirmed");
   await changeStatus(order.id, "preparing");
@@ -102,6 +108,23 @@ test("pedido da mesa usa o código ativo, deduplica envios e percorre a fila de 
   await changeStatus(order.id, "ready");
   await changeStatus(order.id, "completed");
   assert.ok(!(await serviceOrders()).some((item) => item.id === order.id));
+
+  assert.deepEqual((await serviceTableOverviews()).find((item) => item.id === table.id)?.guestNames, ["Ana Souza"]);
+  const staff = waiterOrderSchema.parse({ ...payload(), tableId: table.id, visitId, guestName: "Ana Souza", guestMode: "existing" });
+  await assert.rejects(checkoutAtTable({ ...staff, guestName: "Outro cliente" }), /não faz parte/);
+  const repeat = await checkoutAtTable(staff);
+  const other = await checkoutAtTable({ ...staff, requestKey: randomUUID(), guestName: "João", guestMode: "new" });
+  for (const token of [repeat.token, other.token]) {
+    const placed = await trackedOrder(token);
+    assert.equal(placed?.tableVisitId, visitId);
+    await changeStatus(placed!.id, "cancelled");
+  }
+  assert.deepEqual((await serviceTableOverviews()).find((item) => item.id === table.id)?.guestNames, ["Ana Souza", "João"]);
+  await closeTableVisit(table.id, visitId);
+  const released = (await serviceTableOverviews()).find((item) => item.id === table.id);
+  assert.equal(released?.visitId, null);
+  assert.deepEqual(released?.guestNames, []);
+  await assert.rejects(checkoutAtTable({ ...staff, requestKey: randomUUID() }), /atendimento desta mesa mudou/);
 
   await saveTable({ id: table.id, number, active: true, tablet: true, rotate: "table" });
   await assert.rejects(checkoutAtTable({ ...input, requestKey: randomUUID() }), /expirou/);

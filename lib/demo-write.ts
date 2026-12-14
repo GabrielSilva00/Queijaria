@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { categorySlug, priceOrder, StoreError } from "./order-rules";
+import { checkVisitCanClose, checkWaiterGuest, tableOverview } from "./table-visits";
 import { nextStatuses, resolveTable } from "./model";
-import { categorySchema, checkoutSchema, productSchema, settingsSchema, statusSchema, serviceTableSchema, tableOrderSchema } from "./validation";
+import { categorySchema, checkoutSchema, closeVisitSchema, productSchema, settingsSchema, statusSchema, serviceTableSchema, tableOrderSchema, waiterOrderSchema } from "./validation";
 import { updateDemo } from "./demo-storage";
 
 const idSchema = z.object({ id: z.uuid() });
@@ -12,24 +13,33 @@ export async function postDemo(path: string, payload: unknown) {
     return await updateDemo((state) => {
       switch (path) {
         case "orders":
-        case "table-orders": {
-          const tableInput = path === "table-orders" ? tableOrderSchema.parse(payload) : undefined;
-          const table = tableInput ? resolveTable(state.tables, tableInput.code) : undefined;
-          if (tableInput && !table) throw new StoreError("O acesso a esta mesa expirou ou foi desativado.");
-          const order = tableInput && table ? {
+        case "table-orders":
+        case "admin/table-orders": {
+          const tableInput = path === "table-orders" ? tableOrderSchema.parse(payload)
+            : path === "admin/table-orders" ? waiterOrderSchema.parse(payload) : undefined;
+          const tableId = tableInput && ("tableId" in tableInput ? tableInput.tableId
+            : resolveTable(state.tables, tableInput.code)?.tableId);
+          const table = state.tables.find((item) => item.id === tableId && item.active);
+          const order = tableInput ? {
             ...tableInput, fulfillment: "table" as const, payment: "onsite" as const,
-            customer: { name: "Mesa " + table.number, phone: "" }, address: null,
+            customer: { name: tableInput.guestName, phone: "" }, address: null,
           } : checkoutSchema.parse(payload);
           const existing = state.orders.find((item) => item.id === state.tokens[order.requestKey]);
           if (existing) return { token: order.requestKey, number: existing.number };
+          if (tableInput && !table) throw new StoreError("O acesso a esta mesa expirou ou foi desativado.");
+          if (table && tableInput && "tableId" in tableInput) {
+            checkWaiterGuest(table, tableInput, tableOverview(table, state.orders).guestNames);
+          }
           const price = priceOrder(order, state.settings, state.products);
           const id = crypto.randomUUID();
           const number = String(state.orders.reduce((max, item) => Math.max(max, Number(item.number)), 0) + 1);
           const at = new Date().toISOString();
+          if (table) table.visitId ??= crypto.randomUUID();
           state.orders.unshift({
             id, number, createdAt: at, status: "received", demo: true, customer: order.customer,
             fulfillment: order.fulfillment, address: order.fulfillment === "delivery" ? order.address ?? null : null,
-            payment: order.payment, notes: order.notes, discount: 0, tableNumber: table?.number, history: [{ status: "received", at }], ...price,
+            payment: order.payment, notes: order.notes, discount: 0, tableNumber: table?.number, tableVisitId: table?.visitId,
+            history: [{ status: "received", at }], ...price,
           });
           state.tokens[order.requestKey] = id;
           return { token: order.requestKey, number };
@@ -72,6 +82,14 @@ export async function postDemo(path: string, payload: unknown) {
           state.categories = state.categories.filter((item) => item.id !== id);
           break;
         }
+        case "admin/tables/close-visit": {
+          const { id, visitId } = closeVisitSchema.parse(payload);
+          const table = state.tables.find((item) => item.id === id);
+          if (!table) throw new StoreError("Mesa não encontrada.");
+          checkVisitCanClose(table, visitId, tableOverview(table, state.orders).pendingOrders);
+          table.visitId = null;
+          break;
+        }
         case "admin/tables": {
           const input = serviceTableSchema.parse(payload);
           const prior = state.tables.find((item) => item.id === input.id);
@@ -83,7 +101,7 @@ export async function postDemo(path: string, payload: unknown) {
           const code = input.rotate === "table" ? crypto.randomUUID() : prior?.code ?? crypto.randomUUID();
           const tabletCode = !input.tablet ? null : input.rotate === "tablet" ? crypto.randomUUID()
             : prior?.tabletCode ?? crypto.randomUUID();
-          state.tables = [...state.tables.filter((item) => item.id !== id), { id, number: input.number, active: input.active, code, tabletCode }]
+          state.tables = [...state.tables.filter((item) => item.id !== id), { id, number: input.number, active: input.active, code, tabletCode, visitId: prior?.visitId ?? null }]
             .sort((a, b) => a.number - b.number);
           break;
         }

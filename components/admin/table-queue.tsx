@@ -2,26 +2,16 @@
 
 import { RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useTransition } from "react";
+import { useTransition } from "react";
 import { dateTime, nextStatuses, orderNumber, statusLabel, type Order } from "@/lib/model";
 import { StatusBadge } from "../order-summary";
+import { usePanelRefresh } from "./panel-refresh";
 import { useMutation } from "./mutation";
 
 export function TableQueue({ orders, room, local }: { orders: Order[]; room: boolean; local: boolean }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  useEffect(() => {
-    if (local) return;
-    const interval = setInterval(() => {
-      if (document.visibilityState === "visible") router.refresh();
-    }, 5000);
-    const refresh = () => { if (document.visibilityState === "visible") router.refresh(); };
-    document.addEventListener("visibilitychange", refresh);
-    return () => {
-      clearInterval(interval);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [local, router]);
+  usePanelRefresh(local);
 
   const visible = room
     ? orders.filter((order) => ["ready", "preparing", "confirmed", "received"].includes(order.status))
@@ -47,7 +37,8 @@ function QueueCard({ order, room }: { order: Order; room: boolean }) {
   const next = nextStatuses(order.status, order.fulfillment)[0];
   return <article className="panel stack queue-card">
     <div className="section-heading"><div><h2>Mesa {order.tableNumber}</h2>
-      <p className="muted">{orderNumber(order.number)} · {dateTime(order.createdAt)}</p></div>
+      <p className="muted">{orderNumber(order.number)} · {dateTime(order.createdAt)}</p>
+      {order.customer.name !== "Mesa " + order.tableNumber && <p><strong>{order.customer.name}</strong></p>}</div>
       <StatusBadge status={order.status} fulfillment="table" />
     </div>
     <ul className="compact-list">{order.items.map((item, index) => <li key={index}><div>

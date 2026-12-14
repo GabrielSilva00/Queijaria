@@ -2,9 +2,9 @@ import { z } from "zod";
 import { currentAdmin, signIn, signOut, takeRateLimit } from "@/lib/auth";
 import { usesDemoJson } from "@/lib/storage-mode";
 import { assertOrigin, errorResponse, parseBody } from "@/lib/http";
-import { saveTable } from "@/lib/tables";
+import { closeTableVisit, saveTable } from "@/lib/tables";
 import { changeStatus, checkout, checkoutAtTable, removeCategory, removeProduct, saveSettings, StoreError, writeCategory, writeProduct } from "@/lib/store";
-import { categorySchema, checkoutSchema, loginSchema, productSchema, settingsSchema, statusSchema, serviceTableSchema, tableOrderSchema } from "@/lib/validation";
+import { categorySchema, checkoutSchema, closeVisitSchema, loginSchema, productSchema, settingsSchema, statusSchema, serviceTableSchema, tableOrderSchema, waiterOrderSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
 const idBody = z.object({ id: z.uuid() });
@@ -65,6 +65,13 @@ export async function POST(request: Request, context: { params: Promise<{ action
       case "admin/categories/delete":
         await removeCategory((await parseBody(request, idBody)).id);
         break;
+      case "admin/table-orders":
+        return Response.json(await checkoutAtTable(await parseBody(request, waiterOrderSchema)), { status: 201 });
+      case "admin/tables/close-visit": {
+        const { id, visitId } = await parseBody(request, closeVisitSchema);
+        await closeTableVisit(id, visitId);
+        break;
+      }
       case "admin/tables":
         await saveTable(await parseBody(request, serviceTableSchema));
         break;

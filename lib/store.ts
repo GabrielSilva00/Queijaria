@@ -2,9 +2,10 @@ import { createHash, randomUUID } from "node:crypto";
 import type { z } from "zod";
 import { database, transaction, type Database } from "./db";
 import { type Category, type Order, type Product, type Settings, type Status, type Fulfillment, type Payment, type Customer, type Address, nextStatuses } from "./model";
-import { type categorySchema, type checkoutSchema, type productSchema, type tableOrderSchema } from "./validation";
+import { type categorySchema, type checkoutSchema, type productSchema, type tableOrderSchema, type waiterOrderSchema } from "./validation";
 
-import { tableAccess } from "./tables";
+import { ordersAtVisit, tableForOrder } from "./tables";
+import { checkWaiterGuest, visitSummary } from "./table-visits";
 import { categorySlug, priceOrder, StoreError } from "./order-rules";
 
 export { StoreError } from "./order-rules";
@@ -17,7 +18,7 @@ export const defaultSettings: Settings = {
 };
 
 const orderColumns = `id, number::text, created_at AS "createdAt", status, demo, customer, fulfillment,
-  address, payment, items, notes, subtotal, fee, discount, total, history, table_number AS "tableNumber"`;
+  address, payment, items, notes, subtotal, fee, discount, total, history, table_number AS "tableNumber", table_visit_id AS "tableVisitId"`;
 const productColumns = `p.id, p.category_id AS "categoryId", c.name AS category, p.name, p.description,
   p.image, p.active, p.available, p.featured, p.demo, p.variants`;
 
@@ -91,30 +92,42 @@ export function checkout(input: z.infer<typeof checkoutSchema>) {
   return captureOrder(input);
 }
 
-export function checkoutAtTable(input: z.infer<typeof tableOrderSchema>) {
-  return captureOrder({ ...input, fulfillment: "table", payment: "onsite", customer: { name: "", phone: "" } }, input.code);
+type TableOrder = z.infer<typeof tableOrderSchema> | z.infer<typeof waiterOrderSchema>;
+
+export function checkoutAtTable(input: TableOrder) {
+  return captureOrder({ ...input, fulfillment: "table", payment: "onsite", customer: { name: input.guestName, phone: "" } }, input);
 }
 
-async function captureOrder(input: Sale, tableCode?: string) {
+async function captureOrder(input: Sale, tableOrder?: TableOrder) {
   return transaction(async (db) => {
     const tokenHash = hashToken(input.requestKey);
     const existing = await findOrderByHash(tokenHash, db);
     if (existing) return { token: input.requestKey, number: existing.number };
-    const table = tableCode ? await tableAccess(tableCode, db, true) : undefined;
-    if (input.fulfillment === "table" && !table) throw new StoreError("O acesso a esta mesa expirou ou foi desativado.", 409);
+    const table = tableOrder ? await tableForOrder(tableOrder, db, true) : undefined;
+    if (tableOrder && !table) throw new StoreError("O acesso a esta mesa expirou ou foi desativado.", 409);
+    if (table && tableOrder && "tableId" in tableOrder) {
+      const replay = await findOrderByHash(tokenHash, db);
+      if (replay) return { token: input.requestKey, number: replay.number };
+      const summary = visitSummary(await ordersAtVisit(table.visitId, db));
+      checkWaiterGuest(table, tableOrder, summary.guestNames);
+    }
     const settings = await getSettings(db, true);
     const ids = [...new Set(input.lines.map((line) => line.productId))];
     const { rows } = await db.query<Product>(`SELECT ${productColumns} FROM products p JOIN categories c
       ON p.category_id = c.id WHERE p.id = ANY($1::uuid[]) ORDER BY p.id FOR SHARE OF p`, [ids]);
     const { items, subtotal, fee, total } = priceOrder(input, settings, rows);
+    const visitId = table ? table.visitId ?? randomUUID() : null;
     const history = [{ status: "received", at: new Date().toISOString() }];
     const { rows: inserted } = await db.query<{ number: string }>(`INSERT INTO orders
-      (id, token_hash, status, demo, customer, fulfillment, address, payment, items, notes, subtotal, fee, total, history, table_number)
-      VALUES ($1,$2,'received',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+      (id, token_hash, status, demo, customer, fulfillment, address, payment, items, notes, subtotal, fee, total, history, table_number, table_visit_id)
+      VALUES ($1,$2,'received',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
       ON CONFLICT (token_hash) DO NOTHING RETURNING number::text`,
-    [randomUUID(), tokenHash, settings.demo, JSON.stringify(table ? { name: "Mesa " + table.number, phone: "" } : input.customer), input.fulfillment,
+    [randomUUID(), tokenHash, settings.demo, JSON.stringify(input.customer), input.fulfillment,
       input.fulfillment === "delivery" ? JSON.stringify(input.address) : null, input.payment, JSON.stringify(items),
-      input.notes, subtotal, fee, total, JSON.stringify(history), table?.number ?? null]);
+      input.notes, subtotal, fee, total, JSON.stringify(history), table?.number ?? null, visitId]);
+    if (inserted.length && table && !table.visitId) {
+      await db.query("UPDATE service_tables SET visit_id = $1 WHERE id = $2", [visitId, table.id]);
+    }
     const number = inserted[0]?.number ?? (await findOrderByHash(tokenHash, db))?.number;
     if (!number) throw new Error("Pedido sem número.");
     return { token: input.requestKey, number };

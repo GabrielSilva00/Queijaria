@@ -38,7 +38,7 @@ export function TableMenu({ table, settings, products, categories, local = false
   }, [table.code, table.tablet]);
 
   return <CartProvider key={table.tableId} products={available} storageKey={`dalbello-table-${table.tableId}`}
-    tableCheckout={{ table, accepting: settings.accepting, onSent: setSent }}>
+    tableCheckout={{ number: table.number, code: table.code, accepting: settings.accepting, onSent: setSent }}>
     <header className="site-header"><div className="shell table-header">
       <Brand logo={settings.logo} name={settings.name} />
       <span className="table-pill">{table.tablet && <Tablet size={16} aria-hidden="true" />} Mesa {table.number}</span>

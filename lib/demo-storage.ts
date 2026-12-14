@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { demoFixture, newDemoState, type DemoState } from "./demo-data";
+import { demoFixture, newDemoState, restoreDemoVisits, type DemoState } from "./demo-data";
 
 const storageKey = "dalbello-demo-v1";
 const evt = "dalbello-demo-change";
@@ -19,7 +19,7 @@ function fromBrowser(): DemoState {
       const stored = JSON.parse(raw) as DemoState;
       if (stored.settings?.demo && Array.isArray(stored.categories) && Array.isArray(stored.products) &&
         Array.isArray(stored.orders) && stored.tokens && typeof stored.tokens === "object") {
-        snapshot = { ...stored, tables: Array.isArray(stored.tables) ? stored.tables : demoFixture.tables };
+        snapshot = restoreDemoVisits({ ...stored, tables: Array.isArray(stored.tables) ? stored.tables : demoFixture.tables });
       }
     } catch { /* Recover the demo catalog if browser data is invalid. */ }
   }
