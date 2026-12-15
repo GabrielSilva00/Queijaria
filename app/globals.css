@@ -92,13 +92,13 @@ button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
 .hero { position: relative; isolation: isolate; display: grid; align-items: center; min-height: clamp(510px, 43vw, 680px); overflow: hidden; color: #fff8e9; background: var(--green-deep); }
 .hero-photo { z-index: -2; object-fit: cover; object-position: center 55%; }
 .hero-shade { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, #073531f5 0%, #092f2ce5 24%, #0b302886 47%, #15271d13 78%); }
-.hero-content { padding-block: 68px 80px; }
-.hero-brand { width: min(100%, 550px); }
+.hero-content { padding-block: 74px; text-align: center; }
+.hero-brand { width: min(100%, 550px); margin-inline: auto; }
 .hero-brand img { display: block; width: 100%; height: auto; aspect-ratio: 1120 / 503; object-fit: contain; }
 .hero-brand img[data-brand-hidden] { opacity: 0; }
 .hero-brand-flight { position: fixed; z-index: 10; inset: 0 auto auto 0; margin: 0; max-width: none; object-fit: contain; pointer-events: none; transform-origin: top left; }
 .hero-brand-flight[hidden] { display: none; }
-.hero-actions { width: min(100%, 550px); margin-top: 28px; display: flex; justify-content: center; }
+.hero-actions { width: min(100%, 550px); margin: 28px auto 0; display: flex; justify-content: center; }
 .hero-scroll { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 44px; padding: 3px 8px; color: #fffaf0; font-size: .79rem; font-weight: 650; }
 .hero-scroll:hover { color: var(--gold); }
 .hero-scroll svg { color: var(--gold); animation: point-down 1.8s ease-in-out infinite; }
@@ -322,7 +322,7 @@ td .text-link { white-space: nowrap; }
   .hero-photo { object-position: 61% center; }
   .hero-shade { background: linear-gradient(0deg, #062e2afa 0%, #082f2ce9 25%, #0b322976 59%, #0b322900 100%); }
   .hero-content { display: grid; grid-template-rows: 79fr 21fr; justify-items: center; padding-block: 0; }
-  .hero-content h1 { align-self: center; text-align: center; }
+  .hero-content h1 { align-self: center; }
   .hero-brand { width: min(90%, 360px); }
   .hero-actions { align-self: start; margin-top: 0; translate: 0 -50%; }
   .hero-scroll { bottom: 9px; }
