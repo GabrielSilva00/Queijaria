@@ -321,10 +321,10 @@ td .text-link { white-space: nowrap; }
   .hero { min-height: 525px; align-items: stretch; }
   .hero-photo { object-position: 61% center; }
   .hero-shade { background: linear-gradient(0deg, #062e2afa 0%, #082f2ce9 25%, #0b322976 59%, #0b322900 100%); }
-  .hero-content { display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center; padding-block: 0; }
-  .hero-content h1 { grid-row: 2; text-align: center; }
+  .hero-content { display: grid; grid-template-rows: 79fr 21fr; justify-items: center; padding-block: 0; }
+  .hero-content h1 { align-self: center; text-align: center; }
   .hero-brand { width: min(90%, 360px); }
-  .hero-actions { grid-row: 3; align-self: start; margin-top: 17px; }
+  .hero-actions { align-self: start; margin-top: 0; translate: 0 -50%; }
   .hero-scroll { bottom: 9px; }
   .hero-caption { right: 12px; bottom: 10px; }
   .benefits-inner { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: stretch; gap: 0; min-height: auto; padding-block: 10px; }
