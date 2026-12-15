@@ -28,10 +28,8 @@ export function HeroBrand({ source, name }: { source: string; name: string }) {
       if (!logo || !header || !destination) return;
       const start = logo.getBoundingClientRect();
       const end = destination.getBoundingClientRect();
+      const travel = Math.max(100, Math.min(170, start.height));
       const distance = start.top - end.top;
-      // On small screens the logo starts just below the sticky header.
-      const available = distance + window.scrollY;
-      const travel = Math.max(1, Math.min(available, Math.max(100, Math.min(170, start.height))));
       const fraction = Math.max(0, Math.min(1, 1 - distance / travel));
       const docked = fraction === 1;
       const flying = !motion.matches && fraction > 0 && !docked;
